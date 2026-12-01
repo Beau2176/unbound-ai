@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const { listCompanyBundles } = require("../../company/pricing");
 
 const PROVIDER_ID = "segpay";
 const CONSUMER_PORTAL_URL = "https://cs.segpay.com/";
@@ -59,6 +60,16 @@ function getSegpayConfig(env = process.env) {
     env.SEGPAY_ULTRA_PAY_PAGE_REF || env.SEGPAY_PAY_PAGE_REF
   );
   const maxPayPageRef = normalizePageRef(env.SEGPAY_MAX_PAY_PAGE_REF);
+  const companyBundles = Object.fromEntries(listCompanyBundles().filter((bundle) => bundle.seats > 1).map((bundle) => {
+    const payPageRef = normalizePageRef(env[`SEGPAY_COMPANY_${bundle.seats}_PAY_PAGE_REF`]);
+    return [bundle.id, Object.freeze({
+      id: bundle.id,
+      seats: bundle.seats,
+      amount: (bundle.totalCents / 100).toFixed(2),
+      payPageRef,
+      configured: Boolean(payPageRef)
+    })];
+  }));
   const maxLaunchEnabled = truthy(env.UNBOUND_MAX_LAUNCH_ENABLED);
   const signingKey = safeText(env.SEGPAY_SIGNING_KEY, 500);
   const postbackUsername = safeText(env.SEGPAY_POSTBACK_USERNAME, 200);
@@ -108,6 +119,7 @@ function getSegpayConfig(env = process.env) {
     signedCheckoutFieldsVerified,
     postbackAuthVerified,
     plans,
+    companyBundles,
     sharedConfigured,
     configured: Boolean(
       sharedConfigured && plans.premium.configured && plans.ultra.configured
@@ -191,6 +203,37 @@ function createCheckoutToken({
 
   return {
     planTier: plan,
+    token: signJwtHs256({ payload, signingKey: config.signingKey }),
+    payload,
+    expiresAt: new Date(exp * 1000).toISOString()
+  };
+}
+
+function createCompanyCheckoutToken({ subject, bundleId, env = process.env, nowMs = Date.now(), jti = crypto.randomUUID() } = {}) {
+  const config = getSegpayConfig(env);
+  const bundle = config.companyBundles[String(bundleId || "").trim().toLowerCase()];
+  if (!bundle) {
+    const error = new Error("Segpay company bundle is unsupported.");
+    error.code = "SEGPAY_COMPANY_BUNDLE_UNSUPPORTED";
+    throw error;
+  }
+  if (!config.sharedConfigured || !bundle.configured) {
+    const error = new Error("Segpay is not configured for this company seat bundle.");
+    error.code = "SEGPAY_COMPANY_NOT_CONFIGURED";
+    throw error;
+  }
+  const split = splitSubject(subject);
+  const iat = Math.floor(Number(nowMs) / 1000);
+  const exp = iat + CHECKOUT_TTL_SECONDS;
+  const payload = {
+    iat,
+    exp,
+    jti: String(jti),
+    pageref: bundle.payPageRef,
+    fields: { amount: bundle.amount, REF1: split.part1, REF2: split.part2, REF3: bundle.id }
+  };
+  return {
+    companyBundleId: bundle.id,
     token: signJwtHs256({ payload, signingKey: config.signingKey }),
     payload,
     expiresAt: new Date(exp * 1000).toISOString()
@@ -377,6 +420,21 @@ async function startCheckout({ subject, planTier, env = process.env } = {}) {
   };
 }
 
+async function startCompanyCheckout({ subject, bundleId, env = process.env } = {}) {
+  const config = getSegpayConfig(env);
+  const bundle = config.companyBundles[String(bundleId || "").trim().toLowerCase()];
+  if (!bundle || !bundle.configured || !config.sharedConfigured) {
+    const error = new Error("Segpay is not configured for this company seat bundle.");
+    error.code = "BILLING_COMPANY_CHECKOUT_UNAVAILABLE";
+    error.statusCode = 503;
+    throw error;
+  }
+  const checkout = createCompanyCheckoutToken({ subject, bundleId: bundle.id, env });
+  const checkoutUrl = new URL(`https://pay.segpay.com/${bundle.payPageRef}`);
+  checkoutUrl.searchParams.set("jwt", checkout.token);
+  return { checkoutUrl: checkoutUrl.toString(), expiresAt: checkout.expiresAt };
+}
+
 async function startCustomerPortal() {
   return {
     portalUrl: CONSUMER_PORTAL_URL,
@@ -398,6 +456,7 @@ async function parseWebhook({ rawBody, query = null, now = new Date() } = {}) {
   const subject = reconstructSubject(params);
   const purchaseId = safeText(params.purchaseid, 200);
   const state = mapSubscriptionState(params);
+  const companyBundleId = companyBundleFromPostback(params);
   if (!subject || !purchaseId || state.status === "none") {
     return {
       eventId: null,
@@ -429,11 +488,24 @@ async function parseWebhook({ rawBody, query = null, now = new Date() } = {}) {
     subscriptionId: purchaseId,
     status: state.status,
     planTier: planFromPostback(params),
+    companyBundleId,
     currentPeriodStart: state.status === "active" ? eventTimestamp : null,
     currentPeriodEnd,
     cancelAtPeriodEnd: state.cancelAtPeriodEnd,
     occurredAt: eventTimestamp
   };
+}
+
+function companyBundleFromPostback(params, env = process.env) {
+  const config = getSegpayConfig(env);
+  const bundleReference = safeText(params.ref3, 40)?.toLowerCase();
+  if (bundleReference && config.companyBundles[bundleReference]) return bundleReference;
+  const payPageRef = safeText(params.pageref, 100);
+  const amount = normalizeAmount(params.amount || params.transactionamount || params.tranamount || params.price);
+  for (const bundle of Object.values(config.companyBundles)) {
+    if ((payPageRef && bundle.payPageRef === payPageRef) || (amount && bundle.amount === amount)) return bundle.id;
+  }
+  return null;
 }
 
 const segpayBillingAdapter = Object.freeze({
@@ -443,6 +515,7 @@ const segpayBillingAdapter = Object.freeze({
     return getSegpayConfig(env).configured;
   },
   startCheckout,
+  startCompanyCheckout,
   startCustomerPortal,
   verifyWebhook,
   parseWebhook
@@ -465,9 +538,11 @@ module.exports = {
   splitSubject,
   signJwtHs256,
   createCheckoutToken,
+  createCompanyCheckoutToken,
   parsePostbackParameters,
   reconstructSubject,
   planFromPostback,
+  companyBundleFromPostback,
   parseSegpayTimestamp,
   mapSubscriptionState,
   stableEventId,

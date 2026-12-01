@@ -17,6 +17,7 @@ const {
   subscriptionStatusAllowsAccess,
   getBillingGatewayStatus,
   startBillingCheckoutSession,
+  startCompanyBillingCheckoutSession,
   startBillingCustomerPortalSession,
   processBillingWebhook
 } = require("./billing/gateway");
@@ -283,6 +284,10 @@ app.get("/privacy.html", (req, res) => {
 app.get("/advertisers.html", (req, res) => {
   res.setHeader("Cache-Control", "no-cache");
   return res.sendFile(path.join(__dirname, "advertisers.html"));
+});
+app.get("/company.html", (req, res) => {
+  res.setHeader("Cache-Control", "no-cache");
+  return res.sendFile(path.join(__dirname, "company.html"));
 });
 app.get("/advertising-admin", requireDatabase, requireAdmin, (req, res) => {
   res.setHeader("Cache-Control", "no-cache");
@@ -654,6 +659,7 @@ async function initializeDatabase() {
     CREATE TABLE IF NOT EXISTS conversation_messages (
       id BIGSERIAL PRIMARY KEY,
       conversation_id BIGINT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+      author_user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
       role TEXT NOT NULL,
       content TEXT NOT NULL,
       research_sources JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -661,6 +667,9 @@ async function initializeDatabase() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       CONSTRAINT conversation_messages_role_check CHECK (role IN ('user', 'assistant'))
     );
+
+    ALTER TABLE conversation_messages
+      ADD COLUMN IF NOT EXISTS author_user_id BIGINT REFERENCES users(id) ON DELETE SET NULL;
 
     ALTER TABLE conversation_messages
       ADD COLUMN IF NOT EXISTS research_sources JSONB NOT NULL DEFAULT '[]'::jsonb;
@@ -1728,7 +1737,23 @@ async function loadEntitlementOverrides(userId, client = pool) {
   return result.rows;
 }
 
-function resolveEffectivePlan(user, subscription) {
+async function loadCompanyWorkspaceEntitlement(userId) {
+  const result = await pool.query(
+    `SELECT w.id, w.name, w.seat_bundle, w.monthly_amount_cents
+       FROM company_workspace_members m
+       JOIN company_workspaces w ON w.id = m.workspace_id
+       JOIN company_workspace_subscriptions s ON s.workspace_id = w.id
+      WHERE m.user_id = $1 AND m.status = 'active' AND w.status = 'active'
+        AND s.status IN ('active', 'trialing')
+        AND (s.current_period_end IS NULL OR s.current_period_end > NOW())
+      ORDER BY w.created_at ASC
+      LIMIT 1`,
+    [userId]
+  );
+  return result.rows[0] || null;
+}
+
+function resolveEffectivePlan(user, subscription, companySubscription = null) {
   const manualPlan = getPlanDefinition(user?.plan_tier);
 
   if (user?.role === "admin") {
@@ -1744,8 +1769,13 @@ function resolveEffectivePlan(user, subscription) {
       ? getPlanDefinition(subscription.plan_tier)
       : getPlanDefinition("free");
 
-  if (subscriptionPlan.rank > manualPlan.rank) {
-    return { plan: subscriptionPlan, source: "subscription" };
+  const companyPlan = companySubscription ? getPlanDefinition("premium") : getPlanDefinition("free");
+  const paidPlan = subscriptionPlan.rank >= companyPlan.rank
+    ? { plan: subscriptionPlan, source: subscriptionPlan.id === "free" ? "default" : "subscription" }
+    : { plan: companyPlan, source: "company" };
+
+  if (paidPlan.plan.rank > manualPlan.rank) {
+    return paidPlan;
   }
 
   return {
@@ -1757,12 +1787,13 @@ function resolveEffectivePlan(user, subscription) {
 async function buildAccountAccess(user) {
   if (!user || !databaseReady || !pool) return null;
 
-  const [subscription, overrides, ageVerification] = await Promise.all([
+  const [subscription, companySubscription, overrides, ageVerification] = await Promise.all([
     loadAccountSubscription(user.id),
+    loadCompanyWorkspaceEntitlement(user.id),
     loadEntitlementOverrides(user.id),
     buildAgeVerificationState(user.id)
   ]);
-  const effective = resolveEffectivePlan(user, subscription);
+  const effective = resolveEffectivePlan(user, subscription, companySubscription);
   const capabilities = buildCapabilityAccess({
     planTier: effective.plan.id,
     overrides
@@ -1795,6 +1826,11 @@ async function buildAccountAccess(user) {
       currentPeriodEnd: subscription?.current_period_end || null,
       cancelAtPeriodEnd: Boolean(subscription?.cancel_at_period_end)
     },
+    companyWorkspace: companySubscription ? {
+      id: String(companySubscription.id),
+      name: companySubscription.name,
+      seatBundle: Number(companySubscription.seat_bundle)
+    } : null,
     capabilities,
     ageVerification,
     ageVerificationGateway,
@@ -4718,6 +4754,7 @@ function publicConversation(row) {
     productMode: normalizeProductMode(row.product_mode),
     messageCount: Number(row.message_count || 0),
     preview: row.preview || "",
+    companyWorkspaceId: row.company_workspace_id ? String(row.company_workspace_id) : null,
     createdAt: row.created_at,
     updatedAt: row.updated_at
   };
@@ -4726,10 +4763,12 @@ function publicConversation(row) {
 async function getConversationMessages(conversationId, limit = 200, client = pool) {
   const safeLimit = Math.min(Math.max(Number(limit) || 200, 1), 500);
   const result = await client.query(
-    `SELECT id, role, content, research_sources, research_citations, created_at
-     FROM conversation_messages
-     WHERE conversation_id = $1
-     ORDER BY id DESC
+    `SELECT m.id, m.role, m.content, m.research_sources, m.research_citations,
+            m.created_at, u.display_name AS author_display_name
+     FROM conversation_messages m
+     LEFT JOIN users u ON u.id = m.author_user_id
+     WHERE m.conversation_id = $1
+     ORDER BY m.id DESC
      LIMIT $2`,
     [conversationId, safeLimit]
   );
@@ -4747,6 +4786,7 @@ async function getConversationMessages(conversationId, limit = 200, client = poo
       id: String(row.id),
       role: row.role,
       content,
+      authorDisplayName: row.author_display_name || null,
       sources,
       citations,
       createdAt: row.created_at
@@ -4779,9 +4819,16 @@ async function preparePersistentChat(req, message, depthStyle, productMode) {
 
     if (requestedId) {
       const result = await client.query(
-        `SELECT id, user_id, title, depth_style, product_mode, created_at, updated_at
+        `SELECT id, user_id, title, depth_style, product_mode, company_workspace_id, created_at, updated_at
          FROM conversations
-         WHERE id = $1 AND user_id = $2
+         WHERE id = $1 AND (
+           user_id = $2 OR EXISTS (
+             SELECT 1 FROM company_workspace_members m
+             JOIN company_workspaces w ON w.id = m.workspace_id
+             WHERE m.workspace_id = conversations.company_workspace_id
+               AND m.user_id = $2 AND m.status = 'active' AND w.status = 'active'
+           )
+         )
          LIMIT 1
          FOR UPDATE`,
         [requestedId, user.id]
@@ -4817,9 +4864,9 @@ async function preparePersistentChat(req, message, depthStyle, productMode) {
     }));
 
     await client.query(
-      `INSERT INTO conversation_messages (conversation_id, role, content)
-       VALUES ($1, 'user', $2)`,
-      [conversation.id, message.slice(0, 12000)]
+      `INSERT INTO conversation_messages (conversation_id, author_user_id, role, content)
+       VALUES ($1, $2, 'user', $3)`,
+      [conversation.id, user.id, message.slice(0, 12000)]
     );
 
     const nextTitle =
@@ -4881,14 +4928,16 @@ async function persistAssistantMessage(
     await client.query(
       `INSERT INTO conversation_messages (
          conversation_id,
+         author_user_id,
          role,
          content,
          research_sources,
          research_citations
        )
-       VALUES ($1, 'assistant', $2, $3::jsonb, $4::jsonb)`,
+       VALUES ($1, $2, 'assistant', $3, $4::jsonb, $5::jsonb)`,
       [
         persistentChat.conversationId,
+        persistentChat.user.id,
         text,
         JSON.stringify(sources),
         JSON.stringify(citations)
@@ -4899,7 +4948,14 @@ async function persistAssistantMessage(
        SET depth_style = $1,
            product_mode = $2,
            updated_at = NOW()
-       WHERE id = $3 AND user_id = $4`,
+       WHERE id = $3 AND (
+         user_id = $4 OR EXISTS (
+           SELECT 1 FROM company_workspace_members m
+           JOIN company_workspaces w ON w.id = m.workspace_id
+           WHERE m.workspace_id = conversations.company_workspace_id
+             AND m.user_id = $4 AND m.status = 'active' AND w.status = 'active'
+         )
+       )`,
       [
         depthStyle,
         productMode,
@@ -4934,6 +4990,7 @@ app.get(
            c.title,
            c.depth_style,
            c.product_mode,
+           c.company_workspace_id,
            c.created_at,
            c.updated_at,
            COUNT(m.id)::bigint AS message_count,
@@ -4946,7 +5003,12 @@ app.get(
            ), '') AS preview
          FROM conversations c
          LEFT JOIN conversation_messages m ON m.conversation_id = c.id
-         WHERE c.user_id = $1
+         WHERE c.user_id = $1 OR EXISTS (
+           SELECT 1 FROM company_workspace_members cm
+           JOIN company_workspaces cw ON cw.id = cm.workspace_id
+           WHERE cm.workspace_id = c.company_workspace_id
+             AND cm.user_id = $1 AND cm.status = 'active' AND cw.status = 'active'
+         )
          GROUP BY c.id
          ORDER BY c.updated_at DESC, c.id DESC
          LIMIT $2`,
@@ -4976,9 +5038,16 @@ app.get(
       }
 
       const result = await pool.query(
-        `SELECT id, title, depth_style, product_mode, created_at, updated_at
+        `SELECT id, title, depth_style, product_mode, company_workspace_id, created_at, updated_at
          FROM conversations
-         WHERE id = $1 AND user_id = $2
+         WHERE id = $1 AND (
+           user_id = $2 OR EXISTS (
+             SELECT 1 FROM company_workspace_members m
+             JOIN company_workspaces w ON w.id = m.workspace_id
+             WHERE m.workspace_id = conversations.company_workspace_id
+               AND m.user_id = $2 AND m.status = 'active' AND w.status = 'active'
+           )
+         )
          LIMIT 1`,
         [conversationId, req.user.id]
       );
@@ -5225,6 +5294,78 @@ app.post(
       }
 
       const eventRowId = eventInsert.rows[0].id;
+      const companyResult = await client.query(
+          `SELECT workspace_id, provider_customer_id, provider_subscription_id, status,
+                  bundle_id, last_event_at
+             FROM company_workspace_subscriptions
+            WHERE provider = $1 AND billing_subject_hash = $2
+            LIMIT 1 FOR UPDATE`,
+          [event.provider, event.subject]
+        );
+      const company = companyResult.rows[0] || null;
+      if (company || event.companyBundleId) {
+        if (!company || (event.companyBundleId && company.bundle_id !== event.companyBundleId) ||
+            (!event.companyBundleId && company.status === "incomplete")) {
+          await client.query(
+            `UPDATE billing_webhook_events
+                SET status = 'failed', error_text = 'company-billing-subject-or-bundle-not-found', processed_at = NOW()
+              WHERE id = $1`,
+            [eventRowId]
+          );
+          await client.query("COMMIT");
+          return res.status(202).json({ ok: true, companyBilling: true, accepted: true });
+        }
+        const eventTime = new Date(event.occurredAt).getTime();
+        const lastEventTime = company.last_event_at ? new Date(company.last_event_at).getTime() : 0;
+        if (Number.isFinite(lastEventTime) && lastEventTime > eventTime) {
+          await client.query(
+            `UPDATE billing_webhook_events SET status = 'processed', error_text = 'ignored-stale-event', processed_at = NOW() WHERE id = $1`,
+            [eventRowId]
+          );
+          await client.query("COMMIT");
+          return res.status(200).json({ ok: true, companyBilling: true, ignored: true, reason: "stale-event" });
+        }
+        if (event.providerSubscriptionId) {
+          const conflict = await client.query(
+            `SELECT workspace_id FROM company_workspace_subscriptions
+              WHERE provider = $1 AND provider_subscription_id = $2 AND workspace_id <> $3::uuid LIMIT 1`,
+            [event.provider, event.providerSubscriptionId, company.workspace_id]
+          );
+          if (conflict.rows[0]) {
+            await client.query(`UPDATE billing_webhook_events SET status = 'failed', error_text = 'provider-subscription-conflict', processed_at = NOW() WHERE id = $1`, [eventRowId]);
+            await client.query("COMMIT");
+            return res.status(409).json({ ok: false, error: "Company billing subscription mapping conflict." });
+          }
+        }
+        await client.query(
+          `UPDATE company_workspace_subscriptions
+              SET provider_customer_id = COALESCE($2, provider_customer_id),
+                  provider_subscription_id = COALESCE($3, provider_subscription_id),
+                  status = $4,
+                  current_period_start = COALESCE($5, current_period_start),
+                  current_period_end = COALESCE($6, current_period_end),
+                  cancel_at_period_end = $7,
+                  last_event_at = $8,
+                  updated_at = NOW()
+            WHERE workspace_id = $1::uuid`,
+          [company.workspace_id, event.providerCustomerId, event.providerSubscriptionId, event.status,
+            event.currentPeriodStart, event.currentPeriodEnd, event.cancelAtPeriodEnd, event.occurredAt]
+        );
+        await client.query(
+          `UPDATE company_workspaces
+              SET status = CASE
+                    WHEN $2 IN ('active','trialing') OR ($2 = 'canceled' AND $3 AND $4::timestamptz > NOW()) THEN 'active'
+                    WHEN $2 = 'past_due' THEN 'past_due'
+                    ELSE 'canceled'
+                  END,
+                  updated_at = NOW()
+            WHERE id = $1::uuid`,
+          [company.workspace_id, event.status, event.cancelAtPeriodEnd, event.currentPeriodEnd]
+        );
+        await client.query(`UPDATE billing_webhook_events SET status = 'processed', error_text = NULL, processed_at = NOW() WHERE id = $1`, [eventRowId]);
+        await client.query("COMMIT");
+        return res.status(200).json({ ok: true, processed: true, status: event.status, companyBundleId: event.companyBundleId });
+      }
       const subscriptionResult = await client.query(
         `SELECT id, user_id, provider_customer_id, provider_subscription_id,
                 status, plan_tier, current_period_start, current_period_end,

@@ -41,6 +41,9 @@ const {
   integratePlatformParityServerSource
 } = require("./platform/server-integration");
 const {
+  integrateCompanyWorkspaceServerSource
+} = require("./company/server-integration");
+const {
   integrateAdaptiveKnowledgeServerSource
 } = require("./knowledge/server-integration");
 const {
@@ -123,6 +126,7 @@ function compileIntegratedServer({
   integratedSource = integrateMemoryServerSource(integratedSource);
   integratedSource = integrateFutureCoreV2ServerSource(integratedSource);
   integratedSource = integratePlatformParityServerSource(integratedSource);
+  integratedSource = integrateCompanyWorkspaceServerSource(integratedSource);
   integratedSource = integrateAdaptiveKnowledgeServerSource(integratedSource);
   integratedSource = integrateModeLibraryServerSource(integratedSource);
   integratedSource = integrateAdvertisingAnalyticsServerSource(integratedSource);

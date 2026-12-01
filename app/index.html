@@ -438,6 +438,37 @@
       letter-spacing: 0.08em;
     }
 
+    .conversation-entry {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .conversation-entry button {
+      min-height: 44px;
+    }
+
+    .conversation-entry button[aria-pressed="true"] {
+      border-color: #6bc1ff;
+      background: rgba(66, 165, 255, 0.18);
+      color: #e7f5ff;
+    }
+
+    .message-author {
+      display: block;
+      margin-bottom: 4px;
+      color: #85cfff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
     .chat-actions {
       display: flex;
       align-items: center;
@@ -1533,6 +1564,7 @@
 
     <div class="topbar-right">
       <a class="account-button advertiser-link" href="/advertisers.html">ADVERTISE</a>
+      <a class="account-button" href="/company.html">COMPANY</a>
       <div id="serviceStatus" class="status" data-state="checking" role="status" aria-live="polite" aria-label="Service status checking">
         <span class="status-dot" aria-hidden="true"></span>
         <span id="serviceStatusText">CHECKING</span>
@@ -2078,6 +2110,7 @@
     let accountAccess = null;
     let creatorComplimentaryGrant = null;
     let activeConversationId = null;
+    let pendingCompanyConversationId = new URLSearchParams(window.location.search).get("conversationId");
     let conversationHistory = [];
     let productMode = "standard";
     let depthStyle = "casual";
@@ -2606,6 +2639,7 @@
           return {
             role: item.role,
             content,
+            authorDisplayName: String(item.authorDisplayName || "").slice(0, 120),
             sources,
             citations
           };
@@ -2727,6 +2761,13 @@
       }
 
       try {
+        if (pendingCompanyConversationId) {
+          const requestedId = pendingCompanyConversationId;
+          pendingCompanyConversationId = null;
+          await loadServerConversation(requestedId);
+          window.history.replaceState({}, "", window.location.pathname);
+          return;
+        }
         const conversations = await fetchServerConversationList(1);
         if (conversations.length) {
           await loadServerConversation(conversations[0].id);
@@ -2859,7 +2900,8 @@
       extraClass = "",
       sources = [],
       citations = [],
-      searchSuggestionsHtml = ""
+      searchSuggestionsHtml = "",
+      authorDisplayName = ""
     ) {
       const bubble = document.createElement("div");
       bubble.className = `message ${role} ${extraClass}`.trim();
@@ -2871,7 +2913,14 @@
         }
         appendSourceLinks(bubble, sources);
       } else {
-        bubble.textContent = content;
+        if (authorDisplayName) {
+          const author = document.createElement("span");
+          author.className = "message-author";
+          author.textContent = authorDisplayName;
+          bubble.append(author, document.createTextNode(content));
+        } else {
+          bubble.textContent = content;
+        }
       }
 
       messages.appendChild(bubble);
@@ -2902,7 +2951,9 @@
           item.content,
           "",
           item.sources || [],
-          item.citations || []
+          item.citations || [],
+          "",
+          item.authorDisplayName || ""
         );
       });
       updateGoDeeperVisibility();
@@ -2964,7 +3015,7 @@
       const requestMode = productMode;
       const priorHistory = conversationHistory.slice(-MAX_CONTEXT_MESSAGES);
 
-      addMessage("user", message);
+      addMessage("user", message, "", [], [], "", currentUser?.displayName || currentUser?.email || "");
       conversationHistory.push({ role: "user", content: message });
       saveConversation();
       updateGoDeeperVisibility();
