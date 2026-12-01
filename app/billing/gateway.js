@@ -2,6 +2,7 @@ const {
   PROVIDER_ID: SEGPAY_PROVIDER_ID,
   segpayBillingAdapter
 } = require("./providers/segpay");
+const { normalizeCompanyBundle } = require("../company/pricing");
 
 const BILLING_STATUSES = Object.freeze([
   "none",
@@ -231,6 +232,30 @@ async function startBillingCheckoutSession({
   };
 }
 
+async function startCompanyBillingCheckoutSession({ subject, email, bundleId, successUrl = null, cancelUrl = null, requestId = null, env = process.env } = {}) {
+  const gateway = getBillingGatewayStatus(env);
+  const normalizedSubject = cleanOpaqueIdentifier(subject, 200);
+  const normalizedEmail = cleanEmail(email);
+  const bundle = normalizeCompanyBundle(bundleId);
+  const adapter = gateway.provider ? getBillingAdapter(gateway.provider) : null;
+  if (!gateway.provider || !gateway.configured || !adapter || typeof adapter.startCompanyCheckout !== "function") {
+    throw billingGatewayError("BILLING_COMPANY_CHECKOUT_UNAVAILABLE", "Company subscriptions are not configured yet.", 503);
+  }
+  if (!normalizedSubject || !normalizedEmail || !bundle || bundle.seats < 5) {
+    throw billingGatewayError("BILLING_CHECKOUT_INPUT_INVALID", "Choose a listed company seat bundle.", 400);
+  }
+  let result;
+  try {
+    result = await adapter.startCompanyCheckout({ subject: normalizedSubject, email: normalizedEmail, bundleId: bundle.id, successUrl: cleanHttpsUrl(successUrl), cancelUrl: cleanHttpsUrl(cancelUrl), requestId: cleanOpaqueIdentifier(requestId, 128), env });
+  } catch (error) {
+    if (String(error?.code || "").startsWith("BILLING_")) throw error;
+    throw billingGatewayError("BILLING_COMPANY_CHECKOUT_UNAVAILABLE", "Company checkout is not configured for this seat bundle.", 503);
+  }
+  const checkoutUrl = cleanHttpsUrl(result?.checkoutUrl || result?.url);
+  if (!checkoutUrl) throw billingGatewayError("BILLING_PROVIDER_RESPONSE_INVALID", "The billing provider returned an invalid secure checkout URL.", 502);
+  return { provider: gateway.provider, bundleId: bundle.id, checkoutUrl, expiresAt: cleanFutureTimestamp(result?.expiresAt) };
+}
+
 async function startBillingCustomerPortalSession({
   subject,
   email,
@@ -344,6 +369,7 @@ async function processBillingWebhook({
   );
   const status = normalizeSubscriptionStatus(parsed?.status);
   const planTier = parsed?.planTier ? normalizePaidPlanTier(parsed.planTier, env) : null;
+  const companyBundle = parsed?.companyBundleId ? normalizeCompanyBundle(parsed.companyBundleId) : null;
   const occurredAt = cleanTimestamp(parsed?.occurredAt || parsed?.createdAt);
   const currentPeriodStart = cleanTimestamp(parsed?.currentPeriodStart);
   const currentPeriodEnd = cleanTimestamp(parsed?.currentPeriodEnd);
@@ -355,6 +381,8 @@ async function processBillingWebhook({
     !eventType ||
     status === "none" ||
     (parsed?.planTier && !planTier) ||
+    (parsed?.companyBundleId && !companyBundle) ||
+    (planTier && companyBundle) ||
     !occurredAt
   ) {
     throw billingGatewayError(
@@ -373,6 +401,7 @@ async function processBillingWebhook({
     providerSubscriptionId,
     status,
     planTier,
+    companyBundleId: companyBundle?.id || null,
     currentPeriodStart,
     currentPeriodEnd,
     cancelAtPeriodEnd: Boolean(parsed?.cancelAtPeriodEnd),
@@ -395,6 +424,7 @@ module.exports = {
   getBillingAdapter,
   getBillingGatewayStatus,
   startBillingCheckoutSession,
+  startCompanyBillingCheckoutSession,
   startBillingCustomerPortalSession,
   processBillingWebhook
 };

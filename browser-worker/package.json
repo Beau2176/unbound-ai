@@ -12,7 +12,10 @@
   },
   "dependencies": {
     "@sparticuz/chromium": "149.0.0",
-    "puppeteer-core": "25.10.0",
-    "ws": "8.21.3"
+    "puppeteer-core": "25.16.0",
+    "ws": "8.23.0"
+  },
+  "overrides": {
+    "ws": "8.23.0"
   }
 }

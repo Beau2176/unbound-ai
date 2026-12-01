@@ -35,15 +35,15 @@ function injectInterruptedStreamRecovery(source) {
 
   output = replaceExactlyOnce(
     output,
-    `          return {\n            role: item.role,\n            content,\n            sources,\n            citations\n          };`,
-    `          return {\n            role: item.role,\n            content,\n            sources,\n            citations,\n            interrupted: item.role === "assistant" && item.interrupted === true\n          };`,
+    `          return {\n            role: item.role,\n            content,\n            authorDisplayName: String(item.authorDisplayName || "").slice(0, 120),\n            sources,\n            citations\n          };`,
+    `          return {\n            role: item.role,\n            content,\n            authorDisplayName: String(item.authorDisplayName || "").slice(0, 120),\n            sources,\n            citations,\n            interrupted: item.role === "assistant" && item.interrupted === true\n          };`,
     "history interruption state"
   );
 
   output = replaceExactlyOnce(
     output,
-    `        addMessage(\n          item.role,\n          item.content,\n          "",\n          item.sources || [],\n          item.citations || []\n        );`,
-    `        addMessage(\n          item.role,\n          item.content,\n          item.interrupted ? "error" : "",\n          item.sources || [],\n          item.citations || []\n        );`,
+    `        addMessage(\n          item.role,\n          item.content,\n          "",\n          item.sources || [],\n          item.citations || [],\n          "",\n          item.authorDisplayName || ""\n        );`,
+    `        addMessage(\n          item.role,\n          item.content,\n          item.interrupted ? "error" : "",\n          item.sources || [],\n          item.citations || [],\n          "",\n          item.authorDisplayName || ""\n        );`,
     "interrupted history rendering"
   );
 
