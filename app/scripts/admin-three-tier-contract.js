@@ -17,9 +17,16 @@ function main() {
   assert.match(integrated, /\["free", "premium", "ultra"\]\.includes\(planTier\)/);
   assert.match(integrated, /Plan must be FREE, PREMIUM, or ULTRA/);
   assert.match(integrated, /owner account must remain on the ULTRA plan/i);
-  assert.match(integrated, /SET plan_tier = 'ultra'/);
-  assert.match(integrated, /newPlanTier: "ultra"/);
+  assert.match(rawServer, /INTERVAL '6 months'/);
+  assert.match(rawServer, /expires_at > NOW\(\)/);
+  assert.match(rawServer, /\/api\/account\/complimentary\/activate/);
+  assert.match(rawServer, /COMPLIMENTARY_ACTIVATION_NOT_LIVE/);
+  assert.match(rawServer, /IS_PRODUCTION/);
+  assert.match(rawServer, /activated_at = NOW\(\)/);
+  assert.match(rawServer, /expires_at = NOW\(\) \+ INTERVAL '6 months'/);
+  assert.match(rawServer, /VALUES \(\$1, \$2, NOW\(\), NULL, NULL\)/);
   assert.match(integrated, /complimentary ULTRA/i);
+  assert.doesNotMatch(rawServer, /SET plan_tier = 'ultra'[\s\S]{0,180}complimentary_top_tier/);
   assert.match(integrated, /\["ultra", "top"\]\.includes\(user\.planTier\)/);
   assert.match(integrated, /\/admin-three-tier\.js/);
   assert.strictEqual(integrateAdminThreeTierServerSource(integrated), integrated, "admin three-tier integration must be idempotent");
