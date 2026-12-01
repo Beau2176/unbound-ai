@@ -6,6 +6,7 @@ const path = require("path");
 const { COMPANY_SEAT_BUNDLES, getCompanyBundle, listCompanyBundles, normalizeCompanyBundle } = require("../company/pricing");
 const { getSegpayConfig } = require("../billing/providers/segpay");
 const { integrateCompanyWorkspaceServerSource } = require("../company/server-integration");
+const { getCompanyPricing } = require("../company/routes");
 
 function main() {
   assert.deepStrictEqual(COMPANY_SEAT_BUNDLES, [1, 5, 10, 25, 50, 100, 250, 500]);
@@ -24,6 +25,31 @@ function main() {
     assert.strictEqual(config.companyBundles[`company_${seats}`].payPageRef, `company-${seats}`);
   }
 
+  const readyEnv = {
+    BILLING_PROVIDER: "segpay",
+    SEGPAY_SIGNING_KEY: "example",
+    SEGPAY_POSTBACK_USERNAME: "merchant",
+    SEGPAY_POSTBACK_PASSWORD: "example-password",
+    SEGPAY_MERCHANT_APPROVAL_VERIFIED: "true",
+    SEGPAY_SIGNED_CHECKOUT_FIELDS_VERIFIED: "true",
+    SEGPAY_POSTBACK_AUTH_VERIFIED: "true",
+    SEGPAY_PREMIUM_PAY_PAGE_REF: "premium-ref",
+    SEGPAY_ULTRA_PAY_PAGE_REF: "ultra-ref"
+  };
+  for (const seats of [5, 10, 25, 50, 100, 250, 500]) readyEnv[`SEGPAY_COMPANY_${seats}_PAY_PAGE_REF`] = `company-${seats}`;
+  const fullyReadyPricing = getCompanyPricing({ env: readyEnv });
+  assert.strictEqual(fullyReadyPricing.companyCheckoutAvailable, true);
+  assert(fullyReadyPricing.bundles.every((bundle) => bundle.checkoutAvailable));
+  delete readyEnv.SEGPAY_COMPANY_100_PAY_PAGE_REF;
+  const partialPricing = getCompanyPricing({ env: readyEnv });
+  assert.strictEqual(partialPricing.companyCheckoutAvailable, true);
+  assert.strictEqual(partialPricing.bundles.find((bundle) => bundle.seats === 100).checkoutAvailable, false);
+  assert(partialPricing.bundles.filter((bundle) => bundle.seats !== 100).every((bundle) => bundle.checkoutAvailable));
+  delete readyEnv.SEGPAY_PREMIUM_PAY_PAGE_REF;
+  const unavailablePricing = getCompanyPricing({ env: readyEnv });
+  assert.strictEqual(unavailablePricing.companyCheckoutAvailable, false);
+  assert(unavailablePricing.bundles.every((bundle) => !bundle.checkoutAvailable));
+
   const marker = 'const { createPlatformRouter } = require("./platform/routes");';
   const source = `${marker}\nconst app = {};`;
   const integrated = integrateCompanyWorkspaceServerSource(source);
@@ -35,6 +61,8 @@ function main() {
   assert(page.includes("Start a company subscription"));
   assert(page.includes("Invitations"));
   assert(page.includes("Shared conversations"));
+  assert(page.includes("checkoutAvailability"));
+  assert(page.includes("Checkout unavailable"));
   console.log("Company bundle pricing, seven Segpay products, and workspace integration contract passed.");
 }
 
