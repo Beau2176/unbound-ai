@@ -7,13 +7,7 @@ const {
   handleCancelledJsonResponse
 } = require("../ops/request-cancellation");
 const { injectEmailAccountUi } = require("../email/account-page");
-const {
-  LEGACY_STYLE_OPTIONS,
-  LEGACY_STYLE_FUNCTIONS,
-  buildAiStyleOptions,
-  buildAiStyleBrowserFunctions,
-  buildAiStyleIndexHtml
-} = require("../preferences/mode-ui");
+const { listAiStyles } = require("../preferences/ai-style");
 const {
   scanBufferForMalware,
   publicMalwareScanStatus
@@ -36,6 +30,28 @@ const MEMORY_NAV_LINK = '<a class="account-button advertiser-link" href="/memory
 const MODES_NAV_LINK = '<a class="account-button advertiser-link" href="/modes.html">MODES</a>';
 const COMMAND_CENTER_NAV_LINK = '<a class="account-button advertiser-link" href="/command-center.html">CENTER</a>';
 
+const LEGACY_STYLE_OPTIONS = `              <option value="balanced">BALANCED</option>
+              <option value="straight">STRAIGHT SHOOTER</option>
+              <option value="professional">PROFESSIONAL</option>
+              <option value="warm">WARM</option>
+              <option value="playful">PLAYFUL</option>`;
+
+const LEGACY_STYLE_FUNCTIONS = `    function normalizeAiStyle(value) {
+      return ["balanced", "straight", "professional", "warm", "playful"].includes(value)
+        ? value
+        : "balanced";
+    }
+
+    function aiStyleLabel(value) {
+      return ({
+        balanced: "Balanced",
+        straight: "Straight Shooter",
+        professional: "Professional",
+        warm: "Warm",
+        playful: "Playful"
+      })[normalizeAiStyle(value)];
+    }`;
+
 function replaceExactlyOnce(source, marker, replacement, code) {
   const first = source.indexOf(marker);
   const last = source.lastIndexOf(marker);
@@ -47,6 +63,28 @@ function replaceExactlyOnce(source, marker, replacement, code) {
   return source.slice(0, first) + replacement + source.slice(first + marker.length);
 }
 
+function buildAiStyleOptions(styles = listAiStyles()) {
+  return styles
+    .map((style) => `              <option value="${style.id}">${style.label.toUpperCase()}</option>`)
+    .join("\n");
+}
+
+function buildAiStyleBrowserFunctions(styles = listAiStyles()) {
+  const ids = styles.map((style) => style.id);
+  const labels = Object.fromEntries(styles.map((style) => [style.id, style.label]));
+  return `    const UNBOUND_AI_STYLE_IDS = Object.freeze(${JSON.stringify(ids)});
+    const UNBOUND_AI_STYLE_LABELS = Object.freeze(${JSON.stringify(labels)});
+
+    function normalizeAiStyle(value) {
+      const normalized = String(value || "").trim().toLowerCase();
+      return UNBOUND_AI_STYLE_IDS.includes(normalized) ? normalized : "balanced";
+    }
+
+    function aiStyleLabel(value) {
+      return UNBOUND_AI_STYLE_LABELS[normalizeAiStyle(value)] || "Balanced";
+    }`;
+}
+
 function safeProviderError(error) {
   const code = String(error?.code || "");
   if (code === "AI_PROVIDER_NOT_CONFIGURED") return { statusCode: 503, code, message: "File analysis is temporarily unavailable because the AI provider is not configured." };
@@ -54,6 +92,7 @@ function safeProviderError(error) {
   if (code === "UPLOAD_MALWARE_DETECTED") return { statusCode: 400, code, message: "That upload was blocked because malware was detected." };
   if (code === "UPLOAD_MALWARE_SCANNER_UNAVAILABLE") return { statusCode: 503, code, message: "Upload malware scanning is temporarily unavailable. Try again shortly." };
   if (code === "UPLOAD_MALWARE_SCAN_INPUT_INVALID") return { statusCode: 400, code, message: "The upload could not be scanned safely." };
+  if (code === "USAGE_MONTHLY_LIMIT_REACHED") return { statusCode: Number(error?.statusCode) || 429, code, message: error?.publicMessage || error?.message || "Monthly usage allowance reached." };
   if (code.startsWith("FILE_ANALYSIS_")) return { statusCode: Number(error?.statusCode) || 400, code, message: error?.publicMessage || "The uploaded file could not be analyzed." };
   return { statusCode: 502, code: "FILE_ANALYSIS_PROVIDER_FAILED", message: "The AI provider could not analyze that file. Try again shortly." };
 }
@@ -67,7 +106,7 @@ function logMalwareScanResult(result, context) {
   );
 }
 
-function createFileAnalysisRouter({ recordUsageEvent = null, estimateProviderCostMicros = null, env = process.env } = {}) {
+function createFileAnalysisRouter({ recordUsageEvent = null, estimateProviderCostMicros = null, assertUsageBudget = null, env = process.env } = {}) {
   const router = express.Router();
   const config = getFileAnalysisConfig(env);
   router.use(express.json({ limit: config.jsonBodyLimit, type: "application/json" }));
@@ -85,6 +124,9 @@ function createFileAnalysisRouter({ recordUsageEvent = null, estimateProviderCos
     try {
       const ai = getGatewayStatus();
       if (!ai.configured || !ai.fileAnalysis) return res.status(503).json({ error: "File analysis is temporarily unavailable.", code: ai.configured ? "AI_PROVIDER_FILE_ANALYSIS_UNSUPPORTED" : "AI_PROVIDER_NOT_CONFIGURED" });
+      if (typeof assertUsageBudget === "function") {
+        await assertUsageBudget({ userId: req.user?.id || null, category: "file_analysis" });
+      }
       const input = normalizeFileAnalysisRequest(req.body, env);
       const malwareScan = await scanBufferForMalware({
         filename: input.filename,
@@ -151,7 +193,18 @@ function buildFileAwareIndexHtml(indexHtml) {
     `${INDEX_NAV_MARKER}\n      ${FILES_NAV_LINK}\n      ${ARTIFACTS_NAV_LINK}\n      ${IMAGES_NAV_LINK}\n      ${IMAGE_STUDIO_NAV_LINK}\n      ${VOICE_NAV_LINK}\n      ${TASKS_NAV_LINK}\n      ${AGENTS_NAV_LINK}\n      ${MEMORY_NAV_LINK}\n      ${MODES_NAV_LINK}\n      ${COMMAND_CENTER_NAV_LINK}`,
     "product-navigation"
   );
-  source = buildAiStyleIndexHtml(source);
+  source = replaceExactlyOnce(
+    source,
+    LEGACY_STYLE_OPTIONS,
+    buildAiStyleOptions(),
+    "100-mode-options"
+  );
+  source = replaceExactlyOnce(
+    source,
+    LEGACY_STYLE_FUNCTIONS,
+    buildAiStyleBrowserFunctions(),
+    "100-mode-browser-functions"
+  );
   return injectEmailAccountUi(source);
 }
 

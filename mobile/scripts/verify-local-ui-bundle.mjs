@@ -55,7 +55,6 @@ if (manifest) {
   const appRuntimeScripts = [
     'desktop-voice-input.js',
     'native-mobile-bridge.js',
-    'voice-mobile-fast-path.js',
     'voice-presets.js',
     'continuous-voice.js',
     'health-status.js',
@@ -63,7 +62,6 @@ if (manifest) {
     'device-inspector.js',
     'action-bridge.js',
     'tier-controls.js',
-    'usage-panel.js',
     'media-capture.js',
     'voice-media-shortcuts.js',
     'adult-step-up.js'
@@ -118,12 +116,6 @@ if (manifest) {
 
   try {
     const homepage = await readFile(resolve(wwwDir, 'index.html'), 'utf8');
-    const styleSelect = homepage.match(/<select id="aiStyleSelect"[\s\S]*?<\/select>/)?.[0] || '';
-    if ((styleSelect.match(/<option value=/g) || []).length !== 100 ||
-        !styleSelect.includes('<option value="listener">CONVERSATION</option>') ||
-        !homepage.includes('id="conversationModeButton"')) {
-      failures.push('generated homepage must include the shared mode catalog and Conversation control');
-    }
     if (!homepage.includes('<meta name="unbound-local-ui-bundle" content="generated" />')) {
       failures.push('generated homepage is missing the local UI bundle marker');
     }
@@ -135,13 +127,6 @@ if (manifest) {
     }
     if (!homepage.includes('src="./native-validation-link.js?v=109"')) {
       failures.push('generated homepage is missing the local native validation launcher');
-    }
-    if (!homepage.includes('bubble.dataset.speechText = String(content || "")') ||
-        !homepage.includes('unbound:assistant-stream')) {
-      failures.push('generated homepage must share canonical answer text and streaming events with mobile playback');
-    }
-    if (homepage.indexOf('src="./voice-mobile-fast-path.js?v=') > homepage.indexOf('src="./voice-presets.js?v=')) {
-      failures.push('mobile playback must initialize before the legacy voice picker handlers');
     }
     if (homepage.includes('src="./native-validation.js?v=110"')) {
       failures.push('generated homepage must not run the validation probe runtime continuously');

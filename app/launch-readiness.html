@@ -159,17 +159,13 @@
         if (response.status === 401 || response.status === 403) throw new Error("Administrator access is required to view launch readiness.");
         throw new Error(payload.error || "Could not load readiness status.");
       }
-      const gate = options?.payloadField ? payload[options.payloadField] : payload;
-      if (!Array.isArray(gate?.checks) || gate.checks.length === 0) {
-        throw new Error("Readiness response is missing required checks.");
-      }
-      renderPayload(target, gate, options);
+      renderPayload(target, payload, options);
     }
 
     async function loadReadiness() {
       refreshButton.disabled = true;
       const results = await Promise.allSettled([
-        fetchGate("/api/admin/ops/launch-readiness", engineering, { readyField:"launchReady", payloadField:"launch" }),
+        fetchGate("/api/admin/ops/launch-readiness", engineering, { readyField:"launchReady" }),
         fetchGate("/api/admin/ops/owner-readiness", owner, { readyField:"ready", percentField:"completionPercent" })
       ]);
       if (results[0].status === "rejected") { engineering.errorBox.textContent = results[0].reason?.message || "Could not load engineering readiness."; engineering.errorBox.hidden = false; }

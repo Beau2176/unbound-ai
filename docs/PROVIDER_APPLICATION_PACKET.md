@@ -2,27 +2,6 @@
 
 This document is a preparation aid for truthful eligibility/onboarding conversations. It is not an application submission, approval, legal advice, or authorization to spend money.
 
-## Known full-site details for entry
-
-| Field | Prepared value / evidence |
-| --- | --- |
-| Legal operator | UNBOUND FORGEWORKS LLC; existing company-record review confirms the Colorado formation receipt dated September 21, 2026 |
-| Product | UNBOUND AI, full adults-only platform |
-| Existing business contact | unboundai111710@gmail.com; use for support, privacy and provider correspondence |
-| Full-site application | https://unbound-ai-app.onrender.com/ |
-| Separate Founders Beta | https://unboundforgeworks.com/; its approvals/configuration do not establish full-site readiness |
-| Initial recurring plans | Premium $49.99/month, Ultra $129.99/month, Unlimited $299.99/month; Max remains disabled |
-| SES account evidence | AWS's October 11 approval email confirms production sending access in US East (Ohio), us-east-2; the underlying request described Founders Beta transactional mail |
-| Full-site mail state | Backend sender/credentials and real delivery remain unverified; no sends or new approval attestations enabled in this preparation |
-| Published mailing address | 251 Villa Vista St, Sterling, CO 80751, United States; owner selected the saved LLC-record address for public use on October 17, 2026 |
-| Business phone | A current public-facing phone remains unconfirmed |
-
-The existing SES approval establishes account/region sending access, not a new
-review of the full platform's actual adults-only use case. Preserve that scope
-when discussing the service with AWS. The case and original messages stay in the
-business inbox; no private account number, support-case identifier, tax ID,
-credential or unapproved personal contact detail belongs in this public packet.
-
 ## Standard business description
 
 Use a description consistent with the actual product:
@@ -55,7 +34,7 @@ Record the date, reviewer/channel, outcome, restrictions, case/reference number,
 - adults-only AI/SaaS service with an enforced hard 18+ gateway for adult features;
 - prohibited-minor/exploitation/non-consensual/unlawful-content rules;
 - hosted Segpay checkout; UNBOUND does not collect/store card numbers or CVV;
-- initial recurring subscriptions are Premium $49.99/month, Ultra $129.99/month, and Unlimited $299.99/month; Max $199.99/month remains disabled;
+- recurring TOP subscription is the intended first commercial billing product;
 - customer self-service uses Segpay's HTTPS consumer portal;
 - UNBOUND uses opaque merchant references rather than account email/user ID in checkout correlation;
 - authenticated postbacks drive subscription lifecycle state;
@@ -65,7 +44,7 @@ Record the date, reviewer/channel, outcome, restrictions, case/reference number,
 
 1. Written approval for UNBOUND's actual adults-only/AI-assisted product and launch content model.
 2. Required card-brand/site compliance items before production processing.
-3. Approved recurring packages and separate hosted pay-page references for every enabled launch plan.
+3. Approved recurring TOP price/package and hosted pay-page reference.
 4. Confirmation that Require Signing is enabled for `amount`, `REF1`, and `REF2`.
 5. Exact transaction and member-management postback configuration, including how `REF1` and `REF2` are returned.
 6. Basic-auth requirements for production postbacks.

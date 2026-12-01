@@ -25,8 +25,6 @@ function main() {
     assert.match(source, /noindex, nofollow/, `${name} must remain noindex during legal review`);
     assert.match(source, /Draft version: 2026-09-draft/, `${name} must retain the draft version`);
     assert.match(source, /review required before launch/i, `${name} must require review before launch`);
-    assert.ok(source.includes("UNBOUND FORGEWORKS LLC"), `${name} must identify the known operator`);
-    assert.ok(source.includes('href="mailto:unboundai111710@gmail.com"'), `${name} must provide the existing business contact`);
   }
 
   assert.strictEqual(DEFAULT_LEGAL_VERSIONS.terms, "2026-09-draft");
@@ -39,7 +37,6 @@ function main() {
 
   for (const provider of [
     "Render",
-    "Neon",
     "OpenAI",
     "Amazon Simple Email Service",
     "Segpay",
@@ -55,7 +52,7 @@ function main() {
     );
   }
 
-  for (const provider of ["OpenAI", "Amazon Simple Email Service", "Segpay", "Yoti", "Render", "Neon"]) {
+  for (const provider of ["OpenAI", "Amazon Simple Email Service", "Segpay", "Yoti", "Render"]) {
     assert.ok(terms.includes(provider), `terms draft must identify ${provider}`);
   }
 

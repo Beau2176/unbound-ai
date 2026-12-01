@@ -22,10 +22,9 @@ const {
 const subject = "a".repeat(32) + "b".repeat(32);
 const baseEnv = {
   BILLING_PROVIDER: "segpay",
-  SEGPAY_PREMIUM_PAY_PAGE_REF: "premium-4999",
-  SEGPAY_ULTRA_PAY_PAGE_REF: "ultra-12999",
+  SEGPAY_PREMIUM_PAY_PAGE_REF: "premium-2999",
+  SEGPAY_ULTRA_PAY_PAGE_REF: "ultra-9999",
   SEGPAY_MAX_PAY_PAGE_REF: "max-19999",
-  SEGPAY_UNLIMITED_PAY_PAGE_REF: "unlimited-29999",
   SEGPAY_SIGNING_KEY: "EXAMPLE000000000000000000000000000000000000=",
   SEGPAY_POSTBACK_USERNAME: "unbound-postback",
   SEGPAY_POSTBACK_PASSWORD: "strong-postback-password",
@@ -44,7 +43,7 @@ function decodeJwtPayload(token) {
   return JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
 }
 
-function transactionBody({ amount = "129.99", action = "Auth", stage = "Initial", approved = "Yes", trantype = "Sale" } = {}) {
+function transactionBody({ amount = "99.99", action = "Auth", stage = "Initial", approved = "Yes", trantype = "Sale" } = {}) {
   return new URLSearchParams({
     action,
     stage,
@@ -62,20 +61,17 @@ function transactionBody({ amount = "129.99", action = "Auth", stage = "Initial"
 }
 
 async function main() {
-  assert.deepStrictEqual(PLAN_PRICES, { premium: "49.99", ultra: "129.99", max: "199.99", unlimited: "299.99" });
-  assert.deepStrictEqual(LEGACY_PLAN_PRICES, { premium: ["59.99"], ultra: ["114.99"], max: [], unlimited: [] });
+  assert.deepStrictEqual(PLAN_PRICES, { premium: "29.99", ultra: "99.99", max: "199.99" });
+  assert.deepStrictEqual(LEGACY_PLAN_PRICES, { premium: ["49.99", "59.99"], ultra: ["129.99", "114.99"], max: [] });
   const config = getSegpayConfig(baseEnv);
   assert.strictEqual(config.configured, true);
-  assert.strictEqual(config.plans.premium.amount, "49.99");
-  assert.strictEqual(config.plans.ultra.amount, "129.99");
-  assert.strictEqual(config.plans.premium.payPageRef, "premium-4999");
-  assert.strictEqual(config.plans.ultra.payPageRef, "ultra-12999");
+  assert.strictEqual(config.plans.premium.amount, "29.99");
+  assert.strictEqual(config.plans.ultra.amount, "99.99");
+  assert.strictEqual(config.plans.premium.payPageRef, "premium-2999");
+  assert.strictEqual(config.plans.ultra.payPageRef, "ultra-9999");
   assert.strictEqual(config.plans.max.amount, "199.99");
   assert.strictEqual(config.plans.max.payPageRef, "max-19999");
   assert.strictEqual(config.plans.max.launchEnabled, false);
-  assert.strictEqual(config.plans.unlimited.amount, "299.99");
-  assert.strictEqual(config.plans.unlimited.payPageRef, "unlimited-29999");
-  assert.strictEqual(config.plans.unlimited.launchEnabled, false);
 
   for (const key of [
     "SEGPAY_MERCHANT_APPROVAL_VERIFIED",
@@ -159,35 +155,6 @@ async function main() {
   });
   assert.strictEqual(maxCheckout.planTier, "max");
 
-  assert.throws(
-    () => createCheckoutToken({
-      subject,
-      planTier: "unlimited",
-      env: baseEnv,
-      nowMs: 1700000000000
-    }),
-    (error) => error?.code === "SEGPAY_PLAN_NOT_LAUNCHED"
-  );
-
-  const unlimitedEnv = { ...baseEnv, UNBOUND_UNLIMITED_LAUNCH_ENABLED: "true" };
-  const unlimitedToken = createCheckoutToken({
-    subject,
-    planTier: "unlimited",
-    env: unlimitedEnv,
-    nowMs: 1700000000000,
-    jti: "00000000-0000-4000-8000-000000000005"
-  });
-  const unlimitedPayload = decodeJwtPayload(unlimitedToken.token);
-  assert.strictEqual(unlimitedPayload.pageref, baseEnv.SEGPAY_UNLIMITED_PAY_PAGE_REF);
-  assert.strictEqual(unlimitedPayload.fields.amount, "299.99");
-  const unlimitedCheckout = await startBillingCheckoutSession({
-    subject,
-    email: "owner@example.com",
-    planTier: "unlimited",
-    env: unlimitedEnv
-  });
-  assert.strictEqual(unlimitedCheckout.planTier, "unlimited");
-
   const legacy = await startBillingCheckoutSession({ subject, email: "owner@example.com", planTier: "top", env: baseEnv });
   assert.strictEqual(legacy.planTier, "ultra");
   assert.strictEqual(new URL(legacy.checkoutUrl).pathname, `/${baseEnv.SEGPAY_ULTRA_PAY_PAGE_REF}`);
@@ -195,13 +162,10 @@ async function main() {
   const gateway = getBillingGatewayStatus(baseEnv);
   assert.strictEqual(gateway.configured, true);
   assert.deepStrictEqual(gateway.paidPlans, ["premium", "ultra"]);
-  assert.deepStrictEqual(gateway.futurePlans, ["max", "unlimited"]);
+  assert.deepStrictEqual(gateway.futurePlans, ["max"]);
   const maxGateway = getBillingGatewayStatus(maxEnv);
   assert.deepStrictEqual(maxGateway.paidPlans, ["premium", "ultra", "max"]);
-  assert.deepStrictEqual(maxGateway.futurePlans, ["unlimited"]);
-  const unlimitedGateway = getBillingGatewayStatus(unlimitedEnv);
-  assert.deepStrictEqual(unlimitedGateway.paidPlans, ["premium", "ultra", "unlimited"]);
-  assert.deepStrictEqual(unlimitedGateway.futurePlans, ["max"]);
+  assert.deepStrictEqual(maxGateway.futurePlans, []);
 
   const portal = await startBillingCustomerPortalSession({
     subject,
@@ -216,6 +180,8 @@ async function main() {
   assert.strictEqual(await segpayBillingAdapter.verifyWebhook({ headers: { authorization: "Basic invalid" }, env: baseEnv }), false);
 
   for (const [amount, expectedPlan] of [
+    ["29.99", "premium"],
+    ["99.99", "ultra"],
     ["49.99", "premium"],
     ["129.99", "ultra"],
     ["59.99", "premium"],
@@ -232,20 +198,13 @@ async function main() {
     assert.strictEqual(webhook.subject, subject);
   }
   assert.strictEqual(planFromPostback({ amount: "199.99" }), "max");
-  assert.strictEqual(planFromPostback({ amount: "299.99" }), "unlimited");
   const maxWebhook = await processBillingWebhook({
     rawBody: Buffer.from(transactionBody({ amount: "199.99" }), "utf8"),
     headers: { authorization: authorization(maxEnv) },
     env: maxEnv
   });
   assert.strictEqual(maxWebhook.planTier, "max");
-  const unlimitedWebhook = await processBillingWebhook({
-    rawBody: Buffer.from(transactionBody({ amount: "299.99" }), "utf8"),
-    headers: { authorization: authorization(unlimitedEnv) },
-    env: unlimitedEnv
-  });
-  assert.strictEqual(unlimitedWebhook.planTier, "unlimited");
-  assert.strictEqual(planFromPostback({ amount: "99.99" }), null);
+  assert.strictEqual(planFromPostback({ amount: "79.99" }), null);
 
   const cancellation = await processBillingWebhook({
     rawBody: Buffer.alloc(0),
@@ -286,7 +245,7 @@ async function main() {
   );
 
   assert.strictEqual(parseSegpayTimestamp("7/28/2024 3:38:43 PM (GMT STANDARD TIME)"), "2024-07-28T15:38:43.000Z");
-  console.log("Segpay revised pricing with independently launch-gated MAX and UNLIMITED billing adapter contract passed.");
+  console.log("Segpay revised pricing and launch-gated MAX billing adapter contract passed.");
 }
 
 main().catch((error) => {

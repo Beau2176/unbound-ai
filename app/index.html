@@ -438,28 +438,6 @@
       letter-spacing: 0.08em;
     }
 
-    .conversation-entry {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 22px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    .conversation-entry button {
-      min-height: 44px;
-    }
-
-    .conversation-entry button[aria-pressed="true"] {
-      border-color: #6bc1ff;
-      background: rgba(66, 165, 255, 0.18);
-      color: #e7f5ff;
-    }
-
     .chat-actions {
       display: flex;
       align-items: center;
@@ -1540,7 +1518,6 @@
       }
     }
   </style>
-<script src="./usage-panel.js?v=20260927" defer></script>
 </head>
 
 <body>
@@ -1578,7 +1555,7 @@
         <button id="adminButton" class="account-button primary" type="button" hidden>ADMIN</button>
         <button id="securityButton" class="account-button" type="button" hidden>SECURITY</button>
         <button id="deleteAccountButton" class="account-button danger" type="button" hidden>DELETE ACCOUNT</button>
-        <button id="logoutButton" class="logout-button" type="button" hidden>LOG OUT</button>
+        <button id="logoutButton" class="logout-button" type="button">LOG OUT</button>
       </div>
     </div>
   </header>
@@ -1621,11 +1598,6 @@
           <button id="historyButton" class="new-chat" type="button" hidden>HISTORY</button>
           <button id="newChatButton" class="new-chat" type="button">NEW CHAT</button>
         </div>
-      </div>
-
-      <div class="conversation-entry">
-        <button id="conversationModeButton" class="new-chat" type="button" aria-pressed="false" aria-describedby="conversationModeDescription">CONVERSATION</button>
-        <span id="conversationModeDescription">Just talk with AI. Advice only when you ask.</span>
       </div>
 
       <div id="messages" class="messages" aria-live="polite"></div>
@@ -1683,8 +1655,8 @@
         </div>
         <div id="billingActions" class="access-age-actions">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="billingPremiumButton" class="auth-submit" type="button" hidden>PREMIUM · $49.99</button>
-            <button id="billingUltraButton" class="auth-submit" type="button" hidden>ULTRA · $129.99</button>
+            <button id="billingPremiumButton" class="auth-submit" type="button" hidden>PREMIUM · $29.99</button>
+            <button id="billingUltraButton" class="auth-submit" type="button" hidden>ULTRA · $99.99</button>
             <button id="billingMaxButton" class="auth-submit secondary" type="button" disabled>MAX · $199.99 · COMING</button>
             <button id="billingPortalButton" class="auth-submit secondary" type="button" hidden>MANAGE BILLING</button>
           </div>
@@ -1831,25 +1803,6 @@
           <span id="currentSessionExpiry"></span>
         </div>
 
-        <h3 id="passwordChangeTitle" class="access-section-title">Change password</h3>
-        <p class="auth-help">Enter your current UNBOUND AI password, then choose a new password with at least 12 characters.</p>
-        <form id="passwordChangeForm" class="auth-form" autocomplete="off" aria-labelledby="passwordChangeTitle">
-          <div class="auth-field">
-            <label for="currentPasswordForChange">Current password</label>
-            <input id="currentPasswordForChange" type="password" autocomplete="current-password" maxlength="200" required />
-          </div>
-          <div class="auth-field">
-            <label for="newPassword">New password</label>
-            <input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="200" required />
-          </div>
-          <div class="auth-field">
-            <label for="newPasswordConfirm">Confirm new password</label>
-            <input id="newPasswordConfirm" type="password" autocomplete="new-password" minlength="12" maxlength="200" required />
-          </div>
-          <button id="passwordChangeSubmit" class="auth-submit" type="submit">CHANGE PASSWORD</button>
-        </form>
-        <p class="auth-help">Forgot your current password? On the sign-in screen, choose RECOVER and use a saved recovery code. A recovery reset signs out every device and removes existing passkeys and all recovery codes.</p>
-
         <div class="access-section-title">Passkeys</div>
         <div class="auth-help">Passkeys use public-key cryptography. Fingerprints, face scans, PINs, and private keys stay with your device or credential provider and are never stored by UNBOUND AI.</div>
         <div class="auth-field" style="margin-top:10px;">
@@ -1897,6 +1850,22 @@
 
         <div class="access-section-title">Recent security activity</div>
         <div id="securityEventList" class="security-event-list"><div class="history-empty">Loading security activity…</div></div>
+
+        <form id="passwordChangeForm" class="auth-form" autocomplete="off">
+          <div class="auth-field">
+            <label for="currentPasswordForChange">Current password</label>
+            <input id="currentPasswordForChange" type="password" autocomplete="current-password" maxlength="200" required />
+          </div>
+          <div class="auth-field">
+            <label for="newPassword">New password</label>
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="200" required />
+          </div>
+          <div class="auth-field">
+            <label for="newPasswordConfirm">Confirm new password</label>
+            <input id="newPasswordConfirm" type="password" autocomplete="new-password" minlength="12" maxlength="200" required />
+          </div>
+          <button id="passwordChangeSubmit" class="auth-submit" type="submit">CHANGE PASSWORD</button>
+        </form>
 
         <div style="height:1px;background:rgba(255,255,255,.08);margin:18px 0;"></div>
 
@@ -1988,7 +1957,6 @@
     const productStatus = document.getElementById("productStatus");
     const aiStyleSelect = document.getElementById("aiStyleSelect");
     const styleStatus = document.getElementById("styleStatus");
-    const conversationModeButton = document.getElementById("conversationModeButton");
     const casualModeButton = document.getElementById("casualModeButton");
     const workModeButton = document.getElementById("workModeButton");
     const depthStatus = document.getElementById("depthStatus");
@@ -2096,7 +2064,6 @@
     let productMode = "standard";
     let depthStyle = "casual";
     let aiStyle = "balanced";
-    let aiStyleSaving = false;
     let toastTimer = null;
     let securityDevices = [];
     let securityEvents = [];
@@ -2162,7 +2129,9 @@
       input.disabled = serviceWriteBlocked;
       sendButton.disabled = serviceWriteBlocked;
       goDeeperButton.disabled = serviceWriteBlocked;
-      renderMessagePlaceholder();
+      input.placeholder = serviceWriteBlocked
+        ? "Chat temporarily paused..."
+        : "Message UNBOUND AI...";
     }
 
     async function refreshServiceStatus() {
@@ -2435,7 +2404,6 @@
         lastItem &&
         lastItem.role === "assistant"
       );
-      if (aiStyle === "listener") goDeeperButton.hidden = true;
     }
 
     function renderDepthStyle() {
@@ -2444,9 +2412,7 @@
       workModeButton.classList.toggle("active", isWork);
       casualModeButton.setAttribute("aria-pressed", isWork ? "false" : "true");
       workModeButton.setAttribute("aria-pressed", isWork ? "true" : "false");
-      depthStatus.textContent = aiStyle === "listener"
-        ? (isWork ? "Room for a longer conversation" : "Short, relaxed replies")
-        : isWork
+      depthStatus.textContent = isWork
         ? "Work Mode — Deep answers when the work matters."
         : "Casual Mode — Fast answers when you need them.";
       updateGoDeeperVisibility();
@@ -2508,23 +2474,7 @@
 
     function renderAiStyle() {
       aiStyleSelect.value = normalizeAiStyle(aiStyle);
-      const isConversation = aiStyle === "listener";
-      styleStatus.textContent = isConversation
-        ? "Conversation mode — advice when you ask"
-        : `${aiStyleLabel(aiStyle)} style`;
-      conversationModeButton.setAttribute("aria-pressed", String(isConversation));
-      conversationModeButton.textContent = isConversation ? "CONVERSATION ON · EXIT" : "CONVERSATION";
-      renderMessagePlaceholder();
-      renderDepthStyle();
-      window.dispatchEvent(new CustomEvent("unbound:ai-style-changed"));
-    }
-
-    function renderMessagePlaceholder() {
-      input.placeholder = serviceWriteBlocked
-        ? "Chat temporarily paused..."
-        : aiStyle === "listener"
-          ? "What's on your mind?"
-          : "Message UNBOUND AI...";
+      styleStatus.textContent = `${aiStyleLabel(aiStyle)} style`;
     }
 
     async function syncAiStyleForScope() {
@@ -2552,53 +2502,34 @@
     }
 
     async function handleAiStyleChange() {
-      if (aiStyleSaving) return false;
-      const requested = normalizeAiStyle(aiStyleSelect.value);
-      const requestUserId = currentUser?.id || null;
-      aiStyleSaving = true;
-      aiStyleSelect.disabled = true;
-      conversationModeButton.disabled = true;
+      const previous = aiStyle;
+      aiStyle = normalizeAiStyle(aiStyleSelect.value);
+      saveAiStyleLocal();
+      renderAiStyle();
 
-      try {
-        if (currentUser) {
+      if (currentUser) {
+        try {
           const response = await fetch("/api/account/ai-preferences", {
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ aiStyle: requested })
+            body: JSON.stringify({ aiStyle })
           });
           const data = await readJson(response);
-          if ((currentUser?.id || null) !== requestUserId) return false;
           if (!response.ok) throw new Error(data.error || "Could not save AI style.");
           aiStyle = normalizeAiStyle(data.preferences?.aiStyle);
-        } else {
-          aiStyle = requested;
+          saveAiStyleLocal();
+          renderAiStyle();
+        } catch (error) {
+          aiStyle = previous;
+          saveAiStyleLocal();
+          renderAiStyle();
+          showToast(error.message || "Could not save AI style.");
+          return;
         }
-        saveAiStyleLocal();
-        renderAiStyle();
-        showToast(`${aiStyleLabel(aiStyle)} mode is active.`);
-        return true;
-      } catch (error) {
-        renderAiStyle();
-        showToast(error.message || "Could not save AI style.");
-        return false;
-      } finally {
-        aiStyleSaving = false;
-        aiStyleSelect.disabled = false;
-        conversationModeButton.disabled = false;
       }
-    }
 
-    async function handleConversationModeClick() {
-      if (aiStyleSaving || chatRequestPending) return;
-      aiStyleSelect.value = aiStyle === "listener" ? "balanced" : "listener";
-      if (!(await handleAiStyleChange())) return;
-      if (aiStyle === "listener") {
-        setProductMode("standard");
-        setDepthStyle("casual");
-        renderAiStyle();
-      }
-      input.focus();
+      showToast(`${aiStyleLabel(aiStyle)} style is active.`);
     }
 
     function normalizeHistory(items) {
@@ -3000,10 +2931,6 @@
 
     async function sendMessage() {
       if (chatRequestPending) return;
-      if (aiStyleSaving) {
-        showToast("Your conversation setting is still saving.");
-        return;
-      }
       if (serviceWriteBlocked) {
         showToast(serviceWriteBlockMessage);
         return;
@@ -3540,10 +3467,10 @@
       billingActions.hidden = false;
       billingPremiumButton.hidden = !canCheckout("premium");
       billingPremiumButton.disabled = !canCheckout("premium");
-      billingPremiumButton.textContent = "PREMIUM · $49.99";
+      billingPremiumButton.textContent = "PREMIUM · $29.99";
       billingUltraButton.hidden = !canCheckout("ultra");
       billingUltraButton.disabled = !canCheckout("ultra");
-      billingUltraButton.textContent = "ULTRA · $129.99";
+      billingUltraButton.textContent = "ULTRA · $99.99";
       billingMaxButton.hidden = false;
       billingMaxButton.disabled = !canCheckout("max");
       billingMaxButton.textContent = paidPlans.includes("max")
@@ -3831,8 +3758,6 @@
       if (currentUser) {
         signedOutActions.hidden = true;
         signedInActions.hidden = false;
-        createAccountButton.hidden = true;
-        logoutButton.hidden = false;
         userAvatar.textContent = initialsForUser(currentUser);
         userName.textContent = currentUser.displayName || currentUser.email || "UNBOUND User";
         userPlan.textContent = planLabelForUser(currentUser);
@@ -3870,8 +3795,6 @@
 
       signedOutActions.hidden = false;
       signedInActions.hidden = true;
-      createAccountButton.hidden = false;
-      logoutButton.hidden = true;
       userAvatar.textContent = "U";
       userName.textContent = "UNBOUND User";
       userPlan.textContent = "FREE";
@@ -4955,8 +4878,6 @@
       recoveryCodesPanel.hidden = true;
       clearSecurityFeedback();
       securityModal.hidden = false;
-      const securityCard = securityModal.querySelector(".auth-card");
-      if (securityCard) securityCard.scrollTop = 0;
       document.body.classList.add("modal-open");
       focusModal(securityModal, securityCloseButton);
       try {
@@ -5302,7 +5223,6 @@
     );
     goDeeperButton.addEventListener("click", goDeeper);
     aiStyleSelect.addEventListener("change", handleAiStyleChange);
-    conversationModeButton.addEventListener("click", handleConversationModeClick);
 
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey) {

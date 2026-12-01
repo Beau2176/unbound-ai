@@ -15,9 +15,7 @@ const wwwDir = resolve(mobileDir, 'www');
 const { injectMobileLayoutStyles } = require(resolve(appDir, 'ui/mobile-layout.js'));
 const { injectSimpleShell } = require(resolve(appDir, 'ui/simple-shell.js'));
 const { injectVoiceListenControl } = require(resolve(appDir, 'ui/voice-listen.js'));
-const { injectVoiceCanonicalText } = require(resolve(appDir, 'ui/voice-canonical-text.js'));
 const { injectInterruptedStreamRecovery } = require(resolve(appDir, 'ui/chat-stream-recovery.js'));
-const { buildAiStyleIndexHtml } = require(resolve(appDir, 'preferences/mode-ui.js'));
 
 const LOCAL_BUNDLE_MARKER = '<meta name="unbound-local-ui-bundle" content="generated" />';
 const NATIVE_API_MARKER = '<meta name="unbound-native-api-transport" content="capacitor-http-v1" />';
@@ -35,7 +33,6 @@ const MOBILE_PAGES = [
 const RUNTIME_SCRIPTS = [
   ['desktop-voice-input.js', '121'],
   ['native-mobile-bridge.js', '102'],
-  ['voice-mobile-fast-path.js', '4'],
   ['voice-presets.js', '109'],
   ['continuous-voice.js', '099'],
   ['health-status.js', '121'],
@@ -55,7 +52,7 @@ const PUBLIC_PAGES = [
   'images.html',
   'files.html'
 ];
-const STATIC_ASSETS = ['unbound-cosmic.png', 'usage-panel.js'];
+const STATIC_ASSETS = ['unbound-cosmic.png'];
 
 function sha256(buffer) {
   return createHash('sha256').update(buffer).digest('hex');
@@ -109,12 +106,10 @@ function injectLocalRuntime(html) {
 
 async function buildHomepage() {
   const raw = await readFile(resolve(appDir, 'index.html'), 'utf8');
-  const modes = buildAiStyleIndexHtml(raw);
-  const mobile = injectMobileLayoutStyles(modes);
+  const mobile = injectMobileLayoutStyles(raw);
   const simple = injectSimpleShell(mobile);
   const voice = injectVoiceListenControl(simple);
-  const canonicalVoice = injectVoiceCanonicalText(voice);
-  const recovered = injectInterruptedStreamRecovery(canonicalVoice);
+  const recovered = injectInterruptedStreamRecovery(voice);
   const transported = injectNativeApiTransport(recovered);
   return injectLocalRuntime(transported);
 }
@@ -181,12 +176,9 @@ for (const file of outputFiles) {
 
 const sourceFiles = [
   'index.html',
-  'preferences/ai-style.js',
-  'preferences/mode-ui.js',
   'ui/mobile-layout.js',
   'ui/simple-shell.js',
   'ui/voice-listen.js',
-  'ui/voice-canonical-text.js',
   'ui/chat-stream-recovery.js',
   ...RUNTIME_SCRIPTS.map(([file]) => file),
   ...PUBLIC_PAGES,

@@ -1,6 +1,3 @@
-const { publicUsagePolicy, policiesFor, LIMITS } = require("./access/usage-policy");
-const { readUsage } = require("./access/usage-store");
-const { createUsageMiddleware } = require("./access/usage-middleware");
 const express = require("express");
 const compression = require("compression");
 const path = require("path");
@@ -79,14 +76,12 @@ const {
 const {
   normalizeAiStyle,
   getAiStylePrompt,
-  getAiStyleDepthPrompt,
   listAiStyles
 } = require("./preferences/ai-style");
 const {
   buildExportFilename,
   buildDataExport
 } = require("./privacy/data-export");
-const { loadFeatureExport } = require("./privacy/feature-export");
 const {
   publicDeletionBlock
 } = require("./privacy/account-deletion");
@@ -268,11 +263,6 @@ app.use("/api", createMaintenanceMiddleware());
 app.use("/api", (req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   next();
-});
-app.get("/usage-panel.js", (req, res) => {
-  res.setHeader("Cache-Control", "no-cache");
-  res.type("application/javascript");
-  return res.sendFile(path.join(__dirname, "usage-panel.js"));
 });
 app.get("/index.html", (req, res) => {
   res.setHeader("Cache-Control", "no-cache");
@@ -2258,31 +2248,6 @@ async function chatRateLimit(req, res, next) {
   }
 }
 
-app.use(createUsageMiddleware({
-  getPool: () => databaseReady ? pool : null,
-  secret: RATE_LIMIT_SECRET,
-  resolveAccount: async (req) => {
-    const user = req.user || await findSessionUser(req);
-    if (!user) return null;
-    req.user = user;
-    const subscription = await loadAccountSubscription(user.id);
-    return { user, tier: resolveEffectivePlan(user, subscription).plan.id };
-  },
-  guestSubject: (req, res) => ({ kind: "guest_browser", value: ensureGuestRateToken(req, res) })
-}));
-
-app.get("/api/usage-policy", (req, res) => res.json(publicUsagePolicy()));
-app.get("/api/account/usage", requireDatabase, requireSignedIn, async (req, res) => {
-  try {
-    const subscription = await loadAccountSubscription(req.user.id);
-    const tier = resolveEffectivePlan(req.user, subscription).plan.id;
-    const charges = Object.fromEntries(Object.keys(LIMITS[tier]).map(feature => [feature, 1]));
-    const windows = await readUsage(pool, RATE_LIMIT_SECRET, { kind: "account", value: String(req.user.id) }, policiesFor(tier, charges));
-    res.setHeader("Cache-Control", "no-store");
-    return res.json({ tier, windows });
-  } catch (_) { return res.status(503).json({ error: "Could not load usage. Please try again shortly." }); }
-});
-
 const loginRateLimit = rateLimitMiddleware({
   policy: RATE_LIMIT_POLICY.login,
   subjectResolver: emailRateSubject
@@ -2301,10 +2266,6 @@ const passkeyAuthRateLimit = rateLimitMiddleware({
 const recoveryRateLimit = rateLimitMiddleware({
   policy: RATE_LIMIT_POLICY.recovery,
   subjectResolver: emailRateSubject
-});
-const accountExportRateLimit = rateLimitMiddleware({
-  policy: RATE_LIMIT_POLICY.accountExports,
-  subjectResolver: accountRateSubject
 });
 const securityActionRateLimit = rateLimitMiddleware({
   policy: RATE_LIMIT_POLICY.securityActions,
@@ -4170,7 +4131,6 @@ app.get(
   requireDatabase,
   requireSignedIn,
   requireCapability("data_export"),
-  accountExportRateLimit,
   async (req, res) => {
     try {
       const userId = req.user.id;
@@ -4185,8 +4145,7 @@ app.get(
         passkeyResult,
         recoveryResult,
         usageResult,
-        overrideResult,
-        features
+        overrideResult
       ] = await Promise.all([
         pool.query(
           `SELECT id, email, display_name, role, plan_tier,
@@ -4274,8 +4233,7 @@ app.get(
            WHERE user_id = $1
            ORDER BY entitlement_key`,
           [userId]
-        ),
-        loadFeatureExport(pool, userId)
+        )
       ]);
 
       const accountRow = accountResult.rows[0];
@@ -4340,7 +4298,6 @@ app.get(
         preferences,
         access,
         conversations: Array.from(conversationMap.values()),
-        features,
         devices,
         securityEvents: securityEventResult.rows.map(publicSecurityEvent),
         securityAlerts: securityAlertResult.rows.map(publicSecurityAlert),
@@ -6979,11 +6936,8 @@ app.post("/api/chat", chatRateLimit, researchRateLimit, async (req, res) => {
     const history = persistentChat
       ? persistentChat.history
       : cleanHistory(req.body.history).slice(-20);
-    const depthInstructions = getAiStyleDepthPrompt(
-      aiStyle,
-      depthStyle,
-      depthStyle === "work" ? WORK_DEPTH_PROMPT : CASUAL_DEPTH_PROMPT
-    );
+    const depthInstructions =
+      depthStyle === "work" ? WORK_DEPTH_PROMPT : CASUAL_DEPTH_PROMPT;
     const modeInstructions =
       productMode === "research"
         ? RESEARCH_MODE_PROMPT
@@ -7172,11 +7126,8 @@ app.post("/api/chat/stream", chatRateLimit, async (req, res) => {
     const history = persistentChat
       ? persistentChat.history
       : cleanHistory(req.body.history).slice(-20);
-    const depthInstructions = getAiStyleDepthPrompt(
-      aiStyle,
-      depthStyle,
-      depthStyle === "work" ? WORK_DEPTH_PROMPT : CASUAL_DEPTH_PROMPT
-    );
+    const depthInstructions =
+      depthStyle === "work" ? WORK_DEPTH_PROMPT : CASUAL_DEPTH_PROMPT;
     const modeInstructions =
       productMode === "creative"
         ? CREATIVE_MODE_PROMPT

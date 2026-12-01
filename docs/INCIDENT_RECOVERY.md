@@ -4,13 +4,11 @@ This runbook defines the minimum recovery procedure for UNBOUND AI production da
 
 ## Current production constraint
 
-The full site now uses the existing restored Neon PostgreSQL 18 production database. The old Render Free database expired and is no longer the application's recovery target. Neon is on its Free plan with a six-hour instant-restore window. A manual snapshot was verified through an isolated restore, but no scheduled snapshots are configured. See [the current checkpoint](FULL_SITE_RELEASE_CHECKPOINT_2026-10-17.md) for evidence and limitations.
-
-A six-hour history window and a single manual snapshot do not establish the ongoing production backup policy. Do not infer production protection or set recovery attestations from the existence of the snapshot alone. Scheduled Neon backups require a paid plan; an external logical-backup job also needs an actual durable destination and verified retention.
+A Render Postgres database on the **Free** compute plan does not receive Render-managed logical backups or point-in-time recovery (PITR). A Free database therefore must not be treated as production-protected data storage.
 
 Before paid/public launch, use at least one of these protections:
 
-1. Enable and verify the required managed recovery/backup policy on the actual production database provider. For the current Neon database, confirm the purchased plan, history window, schedule, retention, and a successful isolated recovery test. A future move back to Render would require its own verified managed-recovery configuration.
+1. Upgrade Render Postgres to a paid database plan and enable/verify Render-managed recovery.
 2. Configure an external backup job that runs `pg_dump`, verifies the dump, and copies it to durable storage outside the database instance.
 
 Best practice for a commercial launch is to use both managed recovery and an external logical backup.
@@ -52,7 +50,7 @@ The script:
 
 - creates a PostgreSQL custom-format dump;
 - avoids embedding credentials in filenames or console output;
-- validates the catalog with `pg_restore --list` and reads all included data with `pg_restore --file=/dev/null`;
+- validates the dump with `pg_restore --list`;
 - creates a SHA-256 checksum;
 - writes files with a restrictive process umask;
 - removes matching local backup files older than the configured retention period.
@@ -78,16 +76,13 @@ directory on a filesystem supporting hard links.
 
 Run `npm run backup-check` from `app` for isolated script regression tests. The
 tests substitute PostgreSQL commands and exercise concurrent runs, private file
-permissions, actual SHA-256 verification, failed dump/catalog/full-data-read/checksum commands,
+permissions, actual SHA-256 verification, failed dump/list/checksum commands,
 empty dumps, invalid configuration, and retention boundaries. Production CI
 includes this check. These tests do not connect to production or replace a real
 restore drill, durable storage configuration, or operational readiness evidence.
 
-A table-of-contents listing alone can succeed on an archive with truncated data.
-The script additionally runs `pg_restore --file=/dev/null` without `--dbname` to
-read and decompress all included data, discarding the generated SQL. This does
-not execute the SQL or prove database-level constraints, permissions, application
-startup, or login. See the official [PostgreSQL pg_restore documentation](https://www.postgresql.org/docs/18/app-pgrestore.html).
+Archive listing checks inspect the archive table of contents; they do not test
+restoring all data. See the official [PostgreSQL pg_restore documentation](https://www.postgresql.org/docs/current/app-pgrestore.html).
 
 A local dump is **not** a durable backup until it has been copied to storage that survives loss of the database host and application host.
 
@@ -98,14 +93,10 @@ Production CI also starts isolated PostgreSQL 16 and 18 services and runs
 application (`start.js`) against a new database, registers a synthetic account,
 and seeds conversation, subscription, consent, usage and audit records. It stops
 the application, runs the repository backup script, verifies the checksum,
-proves a truncated copy with a readable catalog is rejected by the real backup
-script before publication or retention cleanup, restores the original dump with
-`--exit-on-error --single-transaction`, and compares every
+restores the dump with `--exit-on-error --single-transaction`, and compares every
 public table's row count and content digest plus every sequence's state. It then
 starts the app against the restored database, signs in, loads recovered history,
-and confirms anonymous access to that history is denied. It then runs the
-[isolated account/privacy checks](ACCOUNT_DATA_REVIEW.md) on the restored database
-and verifies the source snapshot remains unchanged.
+and confirms anonymous access to that history is denied.
 
 For a local run, provide `TEST_POSTGRES_URL` pointing to a disposable loopback
 PostgreSQL server's `/postgres` maintenance database. The script refuses remote
@@ -126,15 +117,13 @@ version verified on 2026-09-13; each job installs matching client tools.
 
 ## Verify a backup before depending on it
 
-First verify the adjacent `.sha256` file from within the backup directory using
-`sha256sum -c <archive-name>.dump.sha256` (or `shasum -a 256 -c`), then:
+At minimum:
 
 ```bash
 pg_restore --list /path/to/unbound-ai-YYYYMMDDTHHMMSSZ.dump >/dev/null
-pg_restore --file=/dev/null /path/to/unbound-ai-YYYYMMDDTHHMMSSZ.dump
 ```
 
-Reject a checksum mismatch, a failed catalog, or a failed full read. None of these commands connects to a database.
+Then verify its checksum using the adjacent `.sha256` file.
 
 For launch readiness, also perform a restore drill into an empty disposable PostgreSQL database. Do not perform a destructive restore into the live production database.
 
@@ -146,8 +135,6 @@ pg_restore \
   --dbname="$TARGET_DATABASE_URL" \
   --no-owner \
   --no-privileges \
-  --exit-on-error \
-  --single-transaction \
   --verbose \
   /path/to/unbound-ai-YYYYMMDDTHHMMSSZ.dump
 ```

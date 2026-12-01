@@ -285,15 +285,12 @@ const SIMPLE_SHELL_SCRIPT = `<script id="${SIMPLE_SHELL_SCRIPT_ID}">
   const TOOL_LINKS = [
     ["Voice", "/voice.html", "Talk and listen hands-free"],
     ["Files", "/files.html", "Upload, read, and analyze files"],
-    ["Create", "/artifact-studio.html", "Create documents, spreadsheets, and slides"],
     ["Images", "/images.html", "Create and understand images"],
-    ["Image Studio", "/image-tools.html", "Edit and transform images"],
     ["Tasks", "/tasks.html", "Scheduled and recurring work"],
     ["Connected Apps", "/connected-apps.html", "Work with linked services"],
     ["Memory", "/memory.html", "Review AI memory controls"],
     ["Agents", "/agents.html", "Run multi-step AI work"],
-    ["More Modes", "/modes.html", "Explore specialized modes"],
-    ["Command Center", "/command-center.html", "Review work and platform controls"]
+    ["More Modes", "/modes.html", "Explore specialized modes"]
   ];
 
   let initialized = false;
@@ -315,7 +312,7 @@ const SIMPLE_SHELL_SCRIPT = `<script id="${SIMPLE_SHELL_SCRIPT_ID}">
     const style = document.getElementById("aiStyleSelect");
     const productName = product ? titleCase(product.dataset.productMode || product.textContent) : "Standard";
     const depthName = depth ? titleCase(depth.dataset.depthStyle || depth.textContent) : "Casual";
-    const styleName = style ? titleCase(style.selectedOptions?.[0]?.textContent || style.value) : "Balanced";
+    const styleName = style ? titleCase(style.value) : "Balanced";
     return productName + " • " + depthName + " • " + styleName;
   }
 
@@ -524,6 +521,11 @@ const SIMPLE_SHELL_SCRIPT = `<script id="${SIMPLE_SHELL_SCRIPT_ID}">
       userPill.setAttribute("aria-label", "Open account menu");
     }
 
+    ["accessButton", "adminButton", "securityButton", "deleteAccountButton", "logoutButton"].forEach((id) => {
+      const control = document.getElementById(id);
+      if (control) accountActions.appendChild(control);
+    });
+
     toolsButton.addEventListener("click", () => openPanel(toolsPanel, toolsButton));
     chatOptionsButton.addEventListener("click", () => openPanel(chatPanel, chatOptionsButton));
     if (userPill) {
@@ -556,7 +558,6 @@ const SIMPLE_SHELL_SCRIPT = `<script id="${SIMPLE_SHELL_SCRIPT_ID}">
     });
     const styleSelect = document.getElementById("aiStyleSelect");
     if (styleSelect) styleSelect.addEventListener("change", syncSummaries);
-    window.addEventListener("unbound:ai-style-changed", syncSummaries);
   }
 
   function enhanceMobileMenu() {
@@ -578,13 +579,6 @@ const SIMPLE_SHELL_SCRIPT = `<script id="${SIMPLE_SHELL_SCRIPT_ID}">
   function applyDesktopPlacement() {
     if (!window.matchMedia(DESKTOP_QUERY).matches) {
       closePanels();
-      const accountNav = document.getElementById("mobileMenuNav");
-      if (accountNav) {
-        ["accessButton", "adminButton", "securityButton", "deleteAccountButton", "logoutButton"].forEach((id) => {
-          const control = document.getElementById(id);
-          if (control && control.parentNode !== accountNav) accountNav.appendChild(control);
-        });
-      }
       enhanceMobileMenu();
       syncSummaries();
       return;
