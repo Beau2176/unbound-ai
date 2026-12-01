@@ -21,7 +21,7 @@
   </header>
   <section class="panel"><h2>Monthly employee seat bundles</h2><p class="muted">Every employee signs in with their own account. The workspace owner manages the subscription and does not use a purchased employee seat.</p><div id="pricing" class="grid"><p class="muted">Loading prices…</p></div></section>
   <div id="notice" class="notice" role="status" hidden></div>
-  <section class="panel"><h2>Start a company subscription</h2><form id="checkoutForm"><input id="workspaceName" maxlength="120" placeholder="Company or workspace name" required><select id="bundle" aria-label="Seat bundle"></select><button id="checkoutButton">Continue to secure checkout</button></form><p class="muted" style="margin:12px 0 0">Invitations and shared workspaces turn on after the payment provider confirms the subscription.</p></section>
+  <section class="panel"><h2>Start a company subscription</h2><form id="checkoutForm"><input id="workspaceName" maxlength="120" placeholder="Company or workspace name" required><select id="bundle" aria-label="Seat bundle"></select><button id="checkoutButton" disabled>Continue to secure checkout</button></form><p id="checkoutAvailability" class="muted" style="margin:12px 0 0" role="status">Checking company billing availability…</p><p class="muted" style="margin:8px 0 0">Invitations and shared workspaces turn on after the payment provider confirms the subscription.</p></section>
   <section class="panel"><h2>Your company workspaces</h2><div id="workspaces"><p class="muted">Sign in to manage a workspace.</p></div></section>
   <section class="panel"><h2>Accept an employee invitation</h2><form id="acceptForm"><input id="inviteToken" placeholder="Invitation token" required><button class="secondary">Accept invitation</button></form><p class="muted" style="margin:12px 0 0">You must sign in with the email address the invitation was sent to.</p></section>
 </main>
@@ -30,6 +30,7 @@
   const $ = (id) => document.getElementById(id);
   const notice = $("notice");
   let workspaces = [];
+  let availableBundles = new Set();
   function show(message, error = false) { notice.hidden = false; notice.textContent = message; notice.classList.toggle("error", error); }
   function money(cents) { return new Intl.NumberFormat("en-US", { style:"currency", currency:"USD" }).format(Number(cents || 0) / 100); }
   async function request(url, options = {}) {
@@ -40,8 +41,12 @@
   }
   async function loadPricing() {
     const data = await request("/api/company/pricing");
-    $("pricing").innerHTML = `<div class="bundle"><span>Individual</span><strong>${money(data.individualMonthlyCents)}<small class="muted"> / month</small></strong><div>One personal account</div><div class="saving">Company bundles start at five employee seats</div></div>` + data.bundles.map((bundle) => `<div class="bundle"><span>${bundle.seats} employee seats</span><strong>${money(bundle.totalCents)}<small class="muted"> / month</small></strong><div>${money(bundle.perSeatCents)} per employee</div><div class="saving">${bundle.discountPercent ? `${bundle.discountPercent}% volume discount` : ""}</div></div>`).join("");
-    $("bundle").innerHTML = data.bundles.map((bundle) => `<option value="${bundle.id}">${bundle.seats} employee seats · ${money(bundle.totalCents)} / month</option>`).join("");
+    availableBundles = new Set(data.bundles.filter((bundle) => bundle.checkoutAvailable).map((bundle) => bundle.id));
+    $("pricing").innerHTML = `<div class="bundle"><span>Individual</span><strong>${money(data.individualMonthlyCents)}<small class="muted"> / month</small></strong><div>One personal account</div><div class="saving">Company bundles start at five employee seats</div></div>` + data.bundles.map((bundle) => `<div class="bundle"><span>${bundle.seats} employee seats</span><strong>${money(bundle.totalCents)}<small class="muted"> / month</small></strong><div>${money(bundle.perSeatCents)} per employee</div><div class="saving">${bundle.discountPercent ? `${bundle.discountPercent}% volume discount` : ""}</div><div class="muted">${bundle.checkoutAvailable ? "Checkout available" : "Checkout unavailable"}</div></div>`).join("");
+    $("bundle").innerHTML = data.bundles.map((bundle) => `<option value="${bundle.id}" ${bundle.checkoutAvailable ? "" : "disabled"}>${bundle.seats} employee seats · ${money(bundle.totalCents)} / month${bundle.checkoutAvailable ? "" : " · unavailable"}</option>`).join("");
+    const ready = availableBundles.size > 0;
+    $("checkoutButton").disabled = !ready;
+    $("checkoutAvailability").textContent = ready ? "Company checkout is available for the enabled seat bundles." : "Company checkout is temporarily unavailable while billing setup is being completed.";
   }
   async function loadWorkspaces() {
     try {
@@ -67,7 +72,7 @@
       event.preventDefault(); $("checkoutButton").disabled = true;
       try { const data = await request("/api/company/checkout", { method:"POST", body:JSON.stringify({ name:$("workspaceName").value, bundle:$("bundle").value }) }); location.href = data.checkout.checkoutUrl; }
       catch (error) { show(error.message, true); }
-      finally { $("checkoutButton").disabled = false; }
+      finally { $("checkoutButton").disabled = !availableBundles.has($("bundle").value); }
     }
     if (event.target.id === "acceptForm") {
       event.preventDefault();
@@ -80,6 +85,7 @@
       catch (error) { show(error.message, true); }
     }
   });
+  $("bundle").addEventListener("change", () => { $("checkoutButton").disabled = !availableBundles.has($("bundle").value); });
   document.addEventListener("click", async (event) => {
     const remove = event.target.closest("[data-remove]");
     if (remove) { try { await request(`/api/company/workspaces/${remove.dataset.remove}/members/${remove.dataset.user}`, { method:"DELETE" }); await loadWorkspaces(); show("Employee seat removed."); } catch (error) { show(error.message, true); } }

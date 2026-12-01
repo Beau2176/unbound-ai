@@ -3,6 +3,25 @@
 const express = require("express");
 const crypto = require("crypto");
 const { BASE_INDIVIDUAL_MONTHLY_CENTS, listCompanyBundles, normalizeCompanyBundle } = require("./pricing");
+const { getBillingGatewayStatus } = require("../billing/gateway");
+const { getSegpayConfig } = require("../billing/providers/segpay");
+
+function getCompanyPricing({ env = process.env } = {}) {
+  const gateway = getBillingGatewayStatus(env);
+  const segpay = getSegpayConfig(env);
+  const sharedCheckoutReady = gateway.provider === "segpay" && gateway.configured;
+  const bundles = listCompanyBundles()
+    .filter((bundle) => bundle.seats > 1)
+    .map((bundle) => ({
+      ...bundle,
+      checkoutAvailable: Boolean(sharedCheckoutReady && segpay.companyBundles[bundle.id]?.configured)
+    }));
+  return {
+    individualMonthlyCents: BASE_INDIVIDUAL_MONTHLY_CENTS,
+    companyCheckoutAvailable: bundles.some((bundle) => bundle.checkoutAvailable),
+    bundles
+  };
+}
 
 function cleanName(value, max = 120) {
   return String(value || "").trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max);
@@ -35,10 +54,7 @@ function createCompanyWorkspaceRouter({ getPool, startCheckout, makeBillingSubje
   if (typeof requireSignedIn !== "function") throw new Error("Company workspace routes require signed-in account middleware.");
   const router = express.Router();
 
-  router.get("/pricing", (_req, res) => res.json({
-    individualMonthlyCents: BASE_INDIVIDUAL_MONTHLY_CENTS,
-    bundles: listCompanyBundles().filter((bundle) => bundle.seats > 1)
-  }));
+  router.get("/pricing", (_req, res) => res.json(getCompanyPricing()));
 
   router.use(requireSignedIn);
 
@@ -401,4 +417,4 @@ function createCompanyWorkspaceRouter({ getPool, startCheckout, makeBillingSubje
   return router;
 }
 
-module.exports = { createCompanyWorkspaceRouter, publicWorkspace, inviteTokenHash };
+module.exports = { createCompanyWorkspaceRouter, getCompanyPricing, publicWorkspace, inviteTokenHash };
