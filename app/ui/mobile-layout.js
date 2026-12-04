@@ -68,7 +68,7 @@ const MOBILE_LAYOUT_STYLES = `<style id="${MOBILE_LAYOUT_STYLE_ID}">
   .brand-name {
     font-size: 13px;
     letter-spacing: .14em;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   .tagline,
