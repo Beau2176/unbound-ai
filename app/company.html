@@ -10,7 +10,7 @@
     * { box-sizing:border-box } body { margin:0; background:radial-gradient(ellipse at 12% 0%,#12243b 0,transparent 42%),var(--bg); color:var(--text); font:15px/1.55 Inter,Segoe UI,Arial,sans-serif }
     main { width:min(1120px,calc(100% - 32px)); margin:40px auto 80px } header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:28px } h1,h2,h3,p { margin-top:0 } h1 { font-size:clamp(30px,5vw,48px); line-height:1.1; margin-bottom:8px; letter-spacing:-.04em } h2 { font-size:22px } h3 { margin-bottom:5px } .muted { color:var(--muted) } a { color:var(--blue) }
     .panel { border:1px solid var(--line); background:rgba(17,23,36,.94); border-radius:18px; padding:22px; margin:18px 0; box-shadow:0 14px 44px #0003 } .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:12px } .bundle { border:1px solid var(--line); border-radius:13px; padding:16px; background:#0b111c } .bundle strong { display:block; font-size:22px; margin:5px 0 } .bundle .saving { color:var(--green); min-height:23px; font-size:13px }
-    form { display:flex; gap:10px; flex-wrap:wrap } input,select,button { font:inherit; color:var(--text); background:#080e18; border:1px solid #34445e; border-radius:10px; min-height:44px; padding:9px 12px } input { flex:1; min-width:220px } button { cursor:pointer; background:#173553; border-color:#396a91; font-weight:650 } button:hover { background:#204a70 } button:disabled { opacity:.55; cursor:wait } .secondary { background:#151d2a; border-color:#364154 } .row { display:flex; justify-content:space-between; align-items:center; gap:16px; border-top:1px solid var(--line); padding:13px 0 } .row:first-child { border-top:0 } .pill { border-radius:999px; padding:3px 9px; background:#1a3044; color:#a7dbff; font-size:12px; text-transform:uppercase; letter-spacing:.08em } .notice { padding:13px 15px; border-radius:11px; background:#101f2a; color:#b9d9ea; white-space:pre-wrap } .notice.error { background:#311b21; color:var(--red) } .invite-url { display:block; overflow-wrap:anywhere; padding:10px; background:#080e18; border-radius:8px; margin-top:8px } .member { display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px } .actions { display:flex; gap:8px; flex-wrap:wrap } @media(max-width:600px){ main{margin-top:24px} .panel{padding:16px} header{align-items:flex-start;flex-direction:column} }
+    form[hidden] { display:none } form { display:flex; gap:10px; flex-wrap:wrap } input,select,button { font:inherit; color:var(--text); background:#080e18; border:1px solid #34445e; border-radius:10px; min-height:44px; padding:9px 12px } input { flex:1; min-width:220px } button { cursor:pointer; background:#173553; border-color:#396a91; font-weight:650 } button:hover { background:#204a70 } button:disabled { opacity:.55; cursor:wait } .secondary { background:#151d2a; border-color:#364154 } .row { display:flex; justify-content:space-between; align-items:center; gap:16px; border-top:1px solid var(--line); padding:13px 0 } .row:first-child { border-top:0 } .pill { border-radius:999px; padding:3px 9px; background:#1a3044; color:#a7dbff; font-size:12px; text-transform:uppercase; letter-spacing:.08em } .notice { padding:13px 15px; border-radius:11px; background:#101f2a; color:#b9d9ea; white-space:pre-wrap } .notice.error { background:#311b21; color:var(--red) } .invite-url { display:block; overflow-wrap:anywhere; padding:10px; background:#080e18; border-radius:8px; margin-top:8px } .member { display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px } .actions { display:flex; gap:8px; flex-wrap:wrap } @media(max-width:600px){ main{margin-top:24px} .panel{padding:16px} header{align-items:flex-start;flex-direction:column} }
   </style>
 </head>
 <body>
@@ -21,7 +21,16 @@
   </header>
   <section class="panel"><h2>Monthly employee seat bundles</h2><p class="muted">Every employee signs in with their own account. The workspace owner manages the subscription and does not use a purchased employee seat.</p><div id="pricing" class="grid"><p class="muted">Loading prices…</p></div></section>
   <div id="notice" class="notice" role="status" hidden></div>
-  <section class="panel"><h2>Start a company subscription</h2><form id="checkoutForm"><input id="workspaceName" maxlength="120" placeholder="Company or workspace name" required><select id="bundle" aria-label="Seat bundle"></select><button id="checkoutButton" disabled>Continue to secure checkout</button></form><p id="checkoutAvailability" class="muted" style="margin:12px 0 0" role="status">Checking company billing availability…</p><p class="muted" style="margin:8px 0 0">Invitations and shared workspaces turn on after the payment provider confirms the subscription.</p></section>
+  <section class="panel">
+    <h2>Start a company subscription</h2>
+    <p id="checkoutAvailability" class="muted" role="status">Checking company billing availability…</p>
+    <form id="checkoutForm" hidden>
+      <input id="workspaceName" aria-label="Company or workspace name" maxlength="120" placeholder="Company or workspace name" required>
+      <select id="bundle" aria-label="Seat bundle"></select>
+      <button id="checkoutButton" disabled>Continue to secure checkout</button>
+    </form>
+    <p id="companyContact" hidden><a href="mailto:unboundai111710@gmail.com?subject=Unbound%20Intelligence%20company%20plan">Contact us about a company plan</a></p>
+  </section>
   <section class="panel"><h2>Your company workspaces</h2><div id="workspaces"><p class="muted">Sign in to manage a workspace.</p></div></section>
   <section class="panel"><h2>Accept an employee invitation</h2><form id="acceptForm"><input id="inviteToken" placeholder="Invitation token" required><button class="secondary">Accept invitation</button></form><p class="muted" style="margin:12px 0 0">You must sign in with the email address the invitation was sent to.</p></section>
 </main>
@@ -45,8 +54,10 @@
     $("pricing").innerHTML = `<div class="bundle"><span>Individual</span><strong>${money(data.individualMonthlyCents)}<small class="muted"> / month</small></strong><div>One personal account</div><div class="saving">Company bundles start at five employee seats</div></div>` + data.bundles.map((bundle) => `<div class="bundle"><span>${bundle.seats} employee seats</span><strong>${money(bundle.totalCents)}<small class="muted"> / month</small></strong><div>${money(bundle.perSeatCents)} per employee</div><div class="saving">${bundle.discountPercent ? `${bundle.discountPercent}% volume discount` : ""}</div><div class="muted">${bundle.checkoutAvailable ? "Checkout available" : "Checkout unavailable"}</div></div>`).join("");
     $("bundle").innerHTML = data.bundles.map((bundle) => `<option value="${bundle.id}" ${bundle.checkoutAvailable ? "" : "disabled"}>${bundle.seats} employee seats · ${money(bundle.totalCents)} / month${bundle.checkoutAvailable ? "" : " · unavailable"}</option>`).join("");
     const ready = availableBundles.size > 0;
-    $("checkoutButton").disabled = !ready;
-    $("checkoutAvailability").textContent = ready ? "Company checkout is available for the enabled seat bundles." : "Company checkout is temporarily unavailable while billing setup is being completed.";
+    $("checkoutForm").hidden = !ready;
+    $("companyContact").hidden = ready;
+    $("checkoutButton").disabled = !availableBundles.has($("bundle").value);
+    $("checkoutAvailability").textContent = ready ? "Choose an available seat bundle. Invitations open after payment is confirmed." : "Company checkout is unavailable while we finish payment setup. Contact us to discuss a plan for your team.";
   }
   async function loadWorkspaces() {
     try {
@@ -69,7 +80,9 @@
   }
   document.addEventListener("submit", async (event) => {
     if (event.target.id === "checkoutForm") {
-      event.preventDefault(); $("checkoutButton").disabled = true;
+      event.preventDefault();
+      if ($("checkoutButton").disabled || !availableBundles.has($("bundle").value)) return;
+      $("checkoutButton").disabled = true;
       try { const data = await request("/api/company/checkout", { method:"POST", body:JSON.stringify({ name:$("workspaceName").value, bundle:$("bundle").value }) }); location.href = data.checkout.checkoutUrl; }
       catch (error) { show(error.message, true); }
       finally { $("checkoutButton").disabled = !availableBundles.has($("bundle").value); }
@@ -100,7 +113,12 @@
   });
   const params = new URLSearchParams(location.search); if (params.has("invite")) $("inviteToken").value = params.get("invite");
   if (params.get("checkout") === "success") show("Payment is being confirmed. Refresh in a moment to see the active workspace.");
-  loadPricing().catch((error) => show(error.message, true)); loadWorkspaces();
+  loadPricing().catch(() => {
+    $("pricing").textContent = "Seat prices could not be loaded.";
+    $("checkoutAvailability").textContent = "Checkout availability could not be loaded. Refresh to try again.";
+    $("companyContact").hidden = false;
+  });
+  loadWorkspaces();
 })();
 </script>
 </body>
