@@ -111,7 +111,7 @@ const MODE_CATALOG = Object.freeze([
 ].map(([id, label, description, focus]) => Object.freeze({ id, label, description, focus })));
 
 if (MODE_CATALOG.length !== 100) {
-  throw new Error(`UNBOUND AI mode catalog must contain exactly 100 modes; found ${MODE_CATALOG.length}.`);
+  throw new Error(`Unbound Intelligence mode catalog must contain exactly 100 modes; found ${MODE_CATALOG.length}.`);
 }
 
 const AI_STYLE_DEFINITIONS = Object.freeze(
@@ -123,7 +123,7 @@ const AI_STYLE_DEFINITIONS = Object.freeze(
         label: mode.label,
         description: mode.description,
         prompt: `
-User-selected UNBOUND AI mode: ${mode.label.toUpperCase()}.
+User-selected Unbound Intelligence mode: ${mode.label.toUpperCase()}.
 - ${mode.focus}
 - Follow the user's requested format, facts, constraints, and active conversation context.
 - Do not let this mode override accuracy, meaningful uncertainty, privacy, safety boundaries, or high-stakes caution.

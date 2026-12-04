@@ -137,7 +137,7 @@ function main() {
   assert.strictEqual(count(composedIndex, '<script src="/email-account-ui.js" defer></script>'), 1);
   assert.ok(composedIndex.includes("A more open tomorrow starts today."));
 
-  console.log("UNBOUND AI file-analysis contract checks passed: Premium entitlement with legacy TOP compatibility.");
+  console.log("Unbound Intelligence file-analysis contract checks passed: Premium entitlement with legacy TOP compatibility.");
 }
 
 main();

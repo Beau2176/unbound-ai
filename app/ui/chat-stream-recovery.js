@@ -4,7 +4,7 @@ function replaceExactlyOnce(source, oldText, newText, label) {
   const count = source.split(oldText).length - 1;
   if (count !== 1) {
     const error = new Error(
-      `UNBOUND AI interrupted-stream integration could not patch ${label}; expected one anchor, found ${count}.`
+      `Unbound Intelligence interrupted-stream integration could not patch ${label}; expected one anchor, found ${count}.`
     );
     error.code = "CHAT_STREAM_RECOVERY_ANCHOR_INVALID";
     throw error;
@@ -71,7 +71,7 @@ function injectInterruptedStreamRecovery(source) {
   output = replaceExactlyOnce(
     output,
     `        if (assistantBubble && reply && requestMode !== "research") {\n          assistantBubble.classList.add("error");\n          assistantBubble.innerHTML = renderMarkdown(\n            reply + "\\n\\n[Stream interrupted: " + (error.message || "unknown error") + "]"\n          );\n        } else {`,
-    `        if (assistantBubble && reply && requestMode !== "research") {\n          const interruptedReply =\n            reply + "\\n\\n${INTERRUPTED_REPLY_MARKER}";\n          assistantBubble.classList.add("error");\n          assistantBubble.innerHTML = renderMarkdown(interruptedReply);\n          conversationHistory.push({\n            role: "assistant",\n            content: interruptedReply,\n            interrupted: true\n          });\n          saveConversation();\n          updateGoDeeperVisibility();\n          console.warn("UNBOUND AI response stream interrupted:", error);\n        } else {`,
+    `        if (assistantBubble && reply && requestMode !== "research") {\n          const interruptedReply =\n            reply + "\\n\\n${INTERRUPTED_REPLY_MARKER}";\n          assistantBubble.classList.add("error");\n          assistantBubble.innerHTML = renderMarkdown(interruptedReply);\n          conversationHistory.push({\n            role: "assistant",\n            content: interruptedReply,\n            interrupted: true\n          });\n          saveConversation();\n          updateGoDeeperVisibility();\n          console.warn("Unbound Intelligence response stream interrupted:", error);\n        } else {`,
     "durable interrupted reply"
   );
 

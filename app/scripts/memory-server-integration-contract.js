@@ -102,7 +102,7 @@ function main() {
   assert.ok(agentIndex >= 0 && memoryIndex > agentIndex);
   assert.ok(startSource.includes("runtimeModule._compile(integratedSource, serverPath)"));
 
-  console.log("UNBOUND AI persistent Memory server integration checks passed.");
+  console.log("Unbound Intelligence persistent Memory server integration checks passed.");
 }
 
 main();

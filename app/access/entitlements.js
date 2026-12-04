@@ -10,7 +10,7 @@ const LEGACY_PLAN_ALIASES = Object.freeze({
 });
 
 const CAPABILITY_CATALOG = Object.freeze({
-  chat: Object.freeze({ label: "AI chat", description: "Core UNBOUND AI conversation access.", implemented: true, minimumPlan: "free" }),
+  chat: Object.freeze({ label: "AI chat", description: "Core Unbound Intelligence conversation access.", implemented: true, minimumPlan: "free" }),
   casual_mode: Object.freeze({ label: "Casual Mode", description: "Fast, concise response-depth style.", implemented: true, minimumPlan: "free" }),
   work_mode: Object.freeze({ label: "Work Mode", description: "Deeper response-depth style with fuller analysis.", implemented: true, minimumPlan: "free" }),
   streaming: Object.freeze({ label: "Streaming responses", description: "Answers appear progressively as they are generated.", implemented: true, minimumPlan: "free" }),
@@ -23,13 +23,13 @@ const CAPABILITY_CATALOG = Object.freeze({
 
   web_research: Object.freeze({ label: "Web research", description: "Live source-driven web research using the configured AI provider.", implemented: true, minimumPlan: "premium" }),
   citations: Object.freeze({ label: "Research citations", description: "Source citations and source metadata attached to Research Mode answers.", implemented: true, minimumPlan: "premium" }),
-  file_analysis: Object.freeze({ label: "File analysis", description: "Upload and analyze supported documents and data files without storing the raw upload in UNBOUND AI.", implemented: true, minimumPlan: "premium" }),
+  file_analysis: Object.freeze({ label: "File analysis", description: "Upload and analyze supported documents and data files without storing the raw upload in Unbound Intelligence.", implemented: true, minimumPlan: "premium" }),
   artifact_creation: Object.freeze({ label: "Artifact Studio", description: "Use AI to plan and export real DOCX, XLSX, and PPTX files with bounded server-side Office Open XML generation.", implemented: true, minimumPlan: "premium" }),
-  image_understanding: Object.freeze({ label: "Image understanding", description: "Upload or capture an image for visual analysis without storing the raw upload in UNBOUND AI.", implemented: true, minimumPlan: "premium" }),
-  voice: Object.freeze({ label: "Voice conversation", description: "Natural spoken conversation with UNBOUND AI.", implemented: true, minimumPlan: "premium" }),
+  image_understanding: Object.freeze({ label: "Image understanding", description: "Upload or capture an image for visual analysis without storing the raw upload in Unbound Intelligence.", implemented: true, minimumPlan: "premium" }),
+  voice: Object.freeze({ label: "Voice conversation", description: "Natural spoken conversation with Unbound Intelligence.", implemented: true, minimumPlan: "premium" }),
   memory: Object.freeze({ label: "User-controlled Memory", description: "Explicit saved context that the user can review, pause, edit, or delete and that is used only in signed-in chat when enabled.", implemented: true, minimumPlan: "premium" }),
 
-  image_tools: Object.freeze({ label: "Image tools", description: "Generate new images and edit supported source images without storing raw image bytes in UNBOUND AI.", implemented: true, minimumPlan: "ultra" }),
+  image_tools: Object.freeze({ label: "Image tools", description: "Generate new images and edit supported source images without storing raw image bytes in Unbound Intelligence.", implemented: true, minimumPlan: "ultra" }),
   agents: Object.freeze({ label: "Bounded Agents", description: "Queued multi-step Agent runs for analysis, drafting, planning, and optional source-backed web research. External actions remain disabled until separately connected and authorized.", implemented: true, minimumPlan: "ultra" }),
   monitoring: Object.freeze({ label: "Scheduled tasks & reminders", description: "Database-backed one-time and recurring reminders with in-app and browser alerts while Task Center is open.", implemented: true, minimumPlan: "ultra" }),
   multi_model: Object.freeze({ label: "Multi-model routing", description: "Route Ultra chat through server-configured Fast, Deep, and Research model profiles without accepting arbitrary browser-supplied model IDs.", implemented: true, minimumPlan: "ultra" }),

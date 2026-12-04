@@ -39,7 +39,7 @@ function createAgentRouter({ getPool, createRunRateLimit = passthrough, assertUs
       );
       return res.json({ runs: result.rows.map(publicAgentRun) });
     } catch (error) {
-      console.error("UNBOUND AI AGENT LIST ERROR:", error);
+      console.error("Unbound Intelligence AGENT LIST ERROR:", error);
       return res.status(500).json({ error: "Could not load Agent runs." });
     }
   });
@@ -71,7 +71,7 @@ function createAgentRouter({ getPool, createRunRateLimit = passthrough, assertUs
       if (!runResult.rows[0]) return res.status(404).json({ error: "Agent run not found." });
       return res.json({ run: publicAgentRun(runResult.rows[0]), steps: stepsResult.rows.map(publicAgentStep) });
     } catch (error) {
-      console.error("UNBOUND AI AGENT DETAIL ERROR:", error);
+      console.error("Unbound Intelligence AGENT DETAIL ERROR:", error);
       return res.status(500).json({ error: "Could not load that Agent run." });
     }
   });
@@ -125,7 +125,7 @@ function createAgentRouter({ getPool, createRunRateLimit = passthrough, assertUs
       if (String(error?.code || "").startsWith("AGENT_")) {
         return res.status(Number(error.statusCode) || 400).json({ error: error.publicMessage || "The Agent run is invalid.", code: error.code });
       }
-      console.error("UNBOUND AI AGENT CREATE ERROR:", error);
+      console.error("Unbound Intelligence AGENT CREATE ERROR:", error);
       return res.status(500).json({ error: "Could not create that Agent run." });
     }
   });
@@ -149,7 +149,7 @@ function createAgentRouter({ getPool, createRunRateLimit = passthrough, assertUs
       if (!result.rows[0]) return res.status(409).json({ error: "That Agent run is already finished or was not found." });
       return res.json({ run: publicAgentRun(result.rows[0]) });
     } catch (error) {
-      console.error("UNBOUND AI AGENT CANCEL ERROR:", error);
+      console.error("Unbound Intelligence AGENT CANCEL ERROR:", error);
       return res.status(500).json({ error: "Could not cancel that Agent run." });
     }
   });
@@ -167,7 +167,7 @@ function createAgentRouter({ getPool, createRunRateLimit = passthrough, assertUs
       if (!result.rows[0]) return res.status(409).json({ error: "Only finished Agent runs can be deleted." });
       return res.json({ ok: true, id: runId });
     } catch (error) {
-      console.error("UNBOUND AI AGENT DELETE ERROR:", error);
+      console.error("Unbound Intelligence AGENT DELETE ERROR:", error);
       return res.status(500).json({ error: "Could not delete that Agent run." });
     }
   });

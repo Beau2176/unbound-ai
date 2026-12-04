@@ -20,7 +20,7 @@ const ENV = {
   AWS_SESSION_TOKEN: "test-session-token-must-never-leak",
   AWS_REGION: "us-east-2",
   EMAIL_FROM_ADDRESS: "verify@unbound.example",
-  EMAIL_FROM_NAME: "UNBOUND AI",
+  EMAIL_FROM_NAME: "Unbound Intelligence",
   EMAIL_REPLY_TO_ADDRESS: "support@unbound.example"
 };
 const NOW = new Date("2026-09-12T19:30:45.000Z");
@@ -34,7 +34,7 @@ async function main() {
     sessionToken: "test-session-token-must-never-leak",
     region: "us-east-2",
     fromAddress: "verify@unbound.example",
-    fromName: "UNBOUND AI",
+    fromName: "Unbound Intelligence",
     replyToAddress: "support@unbound.example"
   });
   assert.strictEqual(isConfigured(ENV), true);
@@ -48,7 +48,7 @@ async function main() {
     verificationUrl: VERIFICATION_URL,
     env: ENV
   });
-  assert.strictEqual(message.FromEmailAddress, '"UNBOUND AI" <verify@unbound.example>');
+  assert.strictEqual(message.FromEmailAddress, '"Unbound Intelligence" <verify@unbound.example>');
   assert.deepStrictEqual(message.Destination.ToAddresses, ["person@example.com"]);
   assert.deepStrictEqual(message.ReplyToAddresses, ["support@unbound.example"]);
   assert.strictEqual(message.Content.Simple.Subject.Data, DEFAULT_SUBJECT);

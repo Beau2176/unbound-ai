@@ -68,7 +68,7 @@ function main() {
   assert.ok(studio.includes("resetSourcePreview"));
   assert.ok(!studio.includes('clearSource(); const file=imageInput.files?.[0]'));
 
-  console.log("UNBOUND AI image-tools server integration checks passed.");
+  console.log("Unbound Intelligence image-tools server integration checks passed.");
 }
 
 main();

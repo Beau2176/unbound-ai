@@ -96,4 +96,4 @@ assert(
   'initial native startup should establish the account baseline without forcing a reload'
 );
 
-console.log('UNBOUND AI native deep-link registration, custom-scheme routing, cold-start routing, and session-resync checks passed.');
+console.log('Unbound Intelligence native deep-link registration, custom-scheme routing, cold-start routing, and session-resync checks passed.');

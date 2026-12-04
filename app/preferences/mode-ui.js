@@ -51,7 +51,7 @@ function buildAiStyleIndexHtml(indexHtml) {
     [LEGACY_STYLE_FUNCTIONS, buildAiStyleBrowserFunctions()]
   ]) {
     if (source.indexOf(marker) < 0 || source.indexOf(marker) !== source.lastIndexOf(marker)) {
-      const error = new Error("Expected exactly one UNBOUND AI style selector marker.");
+      const error = new Error("Expected exactly one Unbound Intelligence style selector marker.");
       error.code = "AI_STYLE_INDEX_MARKER_CHANGED";
       throw error;
     }

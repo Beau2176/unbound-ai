@@ -68,7 +68,7 @@ const MOBILE_LAYOUT_STYLES = `<style id="${MOBILE_LAYOUT_STYLE_ID}">
   .brand-name {
     font-size: 13px;
     letter-spacing: .14em;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   .tagline,
@@ -496,7 +496,7 @@ const MOBILE_LAYOUT_SCRIPT = `<script id="${MOBILE_LAYOUT_SCRIPT_ID}">
     panel.id = "mobileMenuPanel";
     panel.setAttribute("data-open", "false");
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "UNBOUND AI options");
+    panel.setAttribute("aria-label", "Unbound Intelligence options");
 
     const navSection = document.createElement("div");
     navSection.className = "mobile-menu-section";
@@ -696,12 +696,12 @@ function injectMobileLayoutStyles(html) {
   const bodyLast = source.lastIndexOf(bodyMarker);
 
   if (headFirst === -1 || headFirst !== headLast) {
-    const error = new Error("UNBOUND AI mobile layout head marker is missing or ambiguous.");
+    const error = new Error("Unbound Intelligence mobile layout head marker is missing or ambiguous.");
     error.code = "MOBILE_LAYOUT_HEAD_MARKER_INVALID";
     throw error;
   }
   if (bodyFirst === -1 || bodyFirst !== bodyLast) {
-    const error = new Error("UNBOUND AI mobile layout body marker is missing or ambiguous.");
+    const error = new Error("Unbound Intelligence mobile layout body marker is missing or ambiguous.");
     error.code = "MOBILE_LAYOUT_BODY_MARKER_INVALID";
     throw error;
   }

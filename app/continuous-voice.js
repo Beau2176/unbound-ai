@@ -338,7 +338,7 @@
       if (!active || token !== generation) return;
       if (document.hidden) {
         phase = 'paused';
-        setStatus('Hands-Free is paused while UNBOUND AI is in the background. It will resume when you return.', 'active');
+        setStatus('Hands-Free is paused while Unbound Intelligence is in the background. It will resume when you return.', 'active');
         return;
       }
       startListening(token);
@@ -353,7 +353,7 @@
       return;
     }
     if (looksLikeRecentEcho(text)) {
-      setStatus('Ignored UNBOUND AI hearing its own reply. Listening for you again…', 'active');
+      setStatus('Ignored Unbound Intelligence hearing its own reply. Listening for you again…', 'active');
       scheduleListen(token, 700);
       return;
     }
@@ -363,7 +363,7 @@
     textarea.dispatchEvent(new Event('change', { bubbles: true }));
     const before = assistantSnapshot();
     phase = 'waiting';
-    setStatus('Question recognized. Waiting for UNBOUND AI to finish replying…', 'active');
+    setStatus('Question recognized. Waiting for Unbound Intelligence to finish replying…', 'active');
 
     if (!submitComposer()) {
       stopHandsFree('Could not send the recognized question. Hands-Free stopped.', 'error');
@@ -373,7 +373,7 @@
     const reply = await waitForCompletedReply(before, token);
     if (!active || token !== generation) return;
     if (!reply) {
-      stopHandsFree('UNBOUND AI did not finish a reply before the Hands-Free timeout.', 'error');
+      stopHandsFree('Unbound Intelligence did not finish a reply before the Hands-Free timeout.', 'error');
       return;
     }
     if (reply.error || /Response interrupted before completion/i.test(reply.text)) {
@@ -384,7 +384,7 @@
 
     phase = 'speaking';
     const voice = resolveDeviceVoice();
-    setStatus(voice ? `UNBOUND AI is speaking with device voice: ${voice.name} (${voice.lang || 'device'})` : 'UNBOUND AI is speaking with the device speech engine.', 'active');
+    setStatus(voice ? `Unbound Intelligence is speaking with device voice: ${voice.name} (${voice.lang || 'device'})` : 'Unbound Intelligence is speaking with the device speech engine.', 'active');
     lastSpokenReply = cleanSpeechText(reply.text);
     lastSpokenAt = 0;
     const spoken = await speakDeviceVoice(reply.text, token);
@@ -414,7 +414,7 @@
       return;
     }
     if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
-      setStatus('Finishing UNBOUND AI playback before reopening the microphone…', 'active');
+      setStatus('Finishing Unbound Intelligence playback before reopening the microphone…', 'active');
       scheduleListen(token, 250);
       return;
     }
@@ -450,7 +450,7 @@
       }
       failed = true;
       const message = {
-        'not-allowed': 'Microphone permission is blocked for UNBOUND AI.',
+        'not-allowed': 'Microphone permission is blocked for Unbound Intelligence.',
         'service-not-allowed': 'Browser speech recognition is blocked on this device.',
         'audio-capture': 'The microphone is unavailable to the browser.',
         'network': 'Browser speech recognition lost its network service.'
@@ -570,7 +570,7 @@
         clearRestartTimer();
         stopRecognition();
         phase = 'paused';
-        setStatus('Hands-Free paused the microphone while UNBOUND AI is in the background.', 'active');
+        setStatus('Hands-Free paused the microphone while Unbound Intelligence is in the background.', 'active');
         return;
       }
       setStatus('Hands-Free is back. Resuming the microphone…', 'active');

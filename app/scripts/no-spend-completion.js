@@ -117,7 +117,7 @@ function buildNoSpendCompletionReport({ env = process.env, nowMs = Date.now() } 
 
 function formatText(report) {
   const lines = [
-    "UNBOUND AI — No-spend completion gate",
+    "Unbound Intelligence — No-spend completion gate",
     `Checked: ${report.checkedAt}`,
     `Software preparation complete: ${report.softwarePreparationComplete ? "YES" : "NO"}`,
     `Remaining work external-only: ${report.remainingWorkIsExternalOnly ? "YES" : "NO"}`,

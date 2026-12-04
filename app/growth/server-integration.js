@@ -21,7 +21,7 @@ function replaceExactlyOnce(source, marker, replacement, label) {
 function integrateGrowthServerSource(serverSource) {
   let source = String(serverSource || "");
   if (!source.trim()) {
-    const error = new Error("UNBOUND AI server source is empty.");
+    const error = new Error("Unbound Intelligence server source is empty.");
     error.code = "GROWTH_SERVER_INTEGRATION_SOURCE_EMPTY";
     throw error;
   }
@@ -71,7 +71,7 @@ const {
         acquisition: req.body?.acquisition
       });
     } catch (growthError) {
-      console.error("UNBOUND AI REGISTRATION GROWTH ATTRIBUTION ERROR:", growthError);
+      console.error("Unbound Intelligence REGISTRATION GROWTH ATTRIBUTION ERROR:", growthError);
     }
 
     return res.status(201).json({
@@ -101,7 +101,7 @@ const {
           metadata: { feature: featureLanding.id }
         });
       } catch (growthError) {
-        console.warn("UNBOUND AI LANDING VIEW GROWTH EVENT ERROR:", growthError);
+        console.warn("Unbound Intelligence LANDING VIEW GROWTH EVENT ERROR:", growthError);
       }
     }
     return sendFeatureLandingPage(req, res);
@@ -122,7 +122,7 @@ app.get(
       const summary = await getGrowthAdminSummary(pool, req.query?.days);
       return res.json({ summary });
     } catch (error) {
-      console.error("UNBOUND AI GROWTH SUMMARY ERROR:", error);
+      console.error("Unbound Intelligence GROWTH SUMMARY ERROR:", error);
       return res.status(500).json({ error: "Could not load growth summary." });
     }
   }
@@ -137,7 +137,7 @@ app.get(
       const partners = await listGrowthPartnerCodes(pool);
       return res.json({ partners });
     } catch (error) {
-      console.error("UNBOUND AI GROWTH PARTNER LIST ERROR:", error);
+      console.error("Unbound Intelligence GROWTH PARTNER LIST ERROR:", error);
       return res.status(500).json({ error: "Could not load partner attribution codes." });
     }
   }
@@ -162,7 +162,7 @@ app.post(
       if (error?.code === "GROWTH_PARTNER_CODE_EXISTS") {
         return res.status(409).json({ error: error.message, code: error.code });
       }
-      console.error("UNBOUND AI GROWTH PARTNER CREATE ERROR:", error);
+      console.error("Unbound Intelligence GROWTH PARTNER CREATE ERROR:", error);
       return res.status(500).json({ error: "Could not create partner attribution code." });
     }
   }
@@ -188,7 +188,7 @@ app.patch(
       if (error?.code === "GROWTH_PARTNER_INPUT_INVALID") {
         return res.status(400).json({ error: error.message, code: error.code });
       }
-      console.error("UNBOUND AI GROWTH PARTNER UPDATE ERROR:", error);
+      console.error("Unbound Intelligence GROWTH PARTNER UPDATE ERROR:", error);
       return res.status(500).json({ error: "Could not update partner attribution code." });
     }
   }
@@ -212,7 +212,7 @@ app.get(
       });
       return res.json({ referral });
     } catch (error) {
-      console.error("UNBOUND AI REFERRAL SUMMARY ERROR:", error);
+      console.error("Unbound Intelligence REFERRAL SUMMARY ERROR:", error);
       return res.status(500).json({ error: "Could not load your referral link." });
     }
   }
@@ -277,7 +277,7 @@ ${healthMarker}`,
           metadata: { provider: session.provider }
         });
       } catch (growthError) {
-        console.error("UNBOUND AI CHECKOUT GROWTH EVENT ERROR:", growthError);
+        console.error("Unbound Intelligence CHECKOUT GROWTH EVENT ERROR:", growthError);
       }
 
 ${checkoutResponse}`,

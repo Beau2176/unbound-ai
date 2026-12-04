@@ -32,7 +32,7 @@ function replaceInsideBlock(source, startMarker, endMarker, mutate) {
 function integrateBillingServerSource(serverSource) {
   let source = String(serverSource || "");
   if (!source.trim()) {
-    const error = new Error("UNBOUND AI server source is empty.");
+    const error = new Error("Unbound Intelligence server source is empty.");
     error.code = "BILLING_SERVER_INTEGRATION_SOURCE_EMPTY";
     throw error;
   }

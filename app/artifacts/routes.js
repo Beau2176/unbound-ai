@@ -127,7 +127,7 @@ function createArtifactRouter({
             providerResponseId: result.responseId
           });
         } catch (usageError) {
-          console.error("UNBOUND AI ARTIFACT USAGE RECORD ERROR:", usageError?.code || usageError?.message || "unknown");
+          console.error("Unbound Intelligence ARTIFACT USAGE RECORD ERROR:", usageError?.code || usageError?.message || "unknown");
         }
       }
 
@@ -147,7 +147,7 @@ function createArtifactRouter({
       if (handleCancelledJsonResponse(res, error)) return;
       const safe = safeArtifactError(error);
       if (safe.code === "ARTIFACT_OPERATION_FAILED") {
-        console.error("UNBOUND AI ARTIFACT PLAN ERROR:", error?.code || error?.message || "unknown");
+        console.error("Unbound Intelligence ARTIFACT PLAN ERROR:", error?.code || error?.message || "unknown");
       }
       return res.status(safe.statusCode).json({ error: safe.message, code: safe.code });
     }
@@ -177,7 +177,7 @@ function createArtifactRouter({
     } catch (error) {
       const safe = safeArtifactError(error);
       if (safe.code === "ARTIFACT_OPERATION_FAILED") {
-        console.error("UNBOUND AI ARTIFACT EXPORT ERROR:", error?.code || error?.message || "unknown");
+        console.error("Unbound Intelligence ARTIFACT EXPORT ERROR:", error?.code || error?.message || "unknown");
       }
       return res.status(safe.statusCode).json({ error: safe.message, code: safe.code });
     }

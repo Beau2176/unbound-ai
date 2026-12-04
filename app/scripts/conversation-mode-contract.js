@@ -75,7 +75,7 @@ async function checkChatRoutes() {
       }, res);
       assert.strictEqual(res.statusCode, 200, JSON.stringify(res.body));
       const request = calls.at(-1);
-      assert.ok(request.instructions.includes("User-selected UNBOUND AI mode: CONVERSATION."));
+      assert.ok(request.instructions.includes("User-selected Unbound Intelligence mode: CONVERSATION."));
       assert.ok(request.instructions.includes("the user does not need to have a question or task"));
       assert.ok(request.instructions.includes("when the user asks for them"));
       assert.ok(!request.instructions.includes("give a concise, direct answer first"));
@@ -98,7 +98,7 @@ async function checkChatRoutes() {
       savedStyle: "listener", savedChat: { user: { id: 1 }, history: [] }
     }, voice);
     assert.strictEqual(voice.statusCode, 200, JSON.stringify(voice.body));
-    assert.ok(calls.at(-1).instructions.includes("User-selected UNBOUND AI mode: CONVERSATION."));
+    assert.ok(calls.at(-1).instructions.includes("User-selected Unbound Intelligence mode: CONVERSATION."));
     assert.ok(calls.at(-1).instructions.includes("Product mode: UNBOUND MODE."));
     const denied = response();
     const before = calls.length;
@@ -188,7 +188,7 @@ async function checkModeControls() {
   await context.handleConversationModeClick();
   assert.strictEqual(context.aiStyle, "balanced");
   assert.strictEqual(button.attributes["aria-pressed"], "false");
-  assert.strictEqual(input.placeholder, "Message UNBOUND AI...");
+  assert.strictEqual(input.placeholder, "Message Unbound Intelligence...");
   assert.strictEqual(context.goDeeperButton.hidden, false);
 
   context.productMode = "research";

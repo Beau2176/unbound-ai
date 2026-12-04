@@ -455,4 +455,4 @@ for (const [name, test] of tests) {
   console.log(`PASS regression contract: ${name}`);
 }
 
-console.log(`UNBOUND AI regression contracts passed (${tests.length} groups).`);
+console.log(`Unbound Intelligence regression contracts passed (${tests.length} groups).`);

@@ -56,7 +56,7 @@ function safeImageError(error) {
 function logImageMalwareScan(result) {
   if (!result || result.state !== "unavailable") return;
   console.warn(
-    "UNBOUND AI IMAGE UNDERSTANDING MALWARE SCAN DEGRADED:",
+    "Unbound Intelligence IMAGE UNDERSTANDING MALWARE SCAN DEGRADED:",
     result.internalReason || "scanner-unavailable",
     result.sha256 ? `sha256=${result.sha256.slice(0, 16)}` : ""
   );
@@ -130,7 +130,7 @@ function createImageUnderstandingRouter({
           });
         } catch (usageError) {
           console.error(
-            "UNBOUND AI IMAGE UNDERSTANDING USAGE RECORD ERROR:",
+            "Unbound Intelligence IMAGE UNDERSTANDING USAGE RECORD ERROR:",
             usageError?.code || usageError?.message || "unknown"
           );
         }
@@ -173,20 +173,20 @@ function createImageUnderstandingRouter({
       const safe = safeImageError(error);
       if (safe.code === "IMAGE_UNDERSTANDING_PROVIDER_FAILED") {
         console.error(
-          "UNBOUND AI IMAGE UNDERSTANDING PROVIDER ERROR:",
+          "Unbound Intelligence IMAGE UNDERSTANDING PROVIDER ERROR:",
           error?.code || error?.status || error?.name || "provider-error"
         );
       }
       if (safe.code === "UPLOAD_MALWARE_DETECTED") {
         console.warn(
-          "UNBOUND AI IMAGE UNDERSTANDING MALWARE BLOCK:",
+          "Unbound Intelligence IMAGE UNDERSTANDING MALWARE BLOCK:",
           error?.details?.signature || "detected",
           error?.details?.sha256 ? `sha256=${error.details.sha256.slice(0, 16)}` : ""
         );
       }
       if (safe.code === "UPLOAD_MALWARE_SCANNER_UNAVAILABLE") {
         console.warn(
-          "UNBOUND AI IMAGE UNDERSTANDING REQUIRED MALWARE SCANNER UNAVAILABLE:",
+          "Unbound Intelligence IMAGE UNDERSTANDING REQUIRED MALWARE SCANNER UNAVAILABLE:",
           error?.details?.reason || "unavailable"
         );
       }

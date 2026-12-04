@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#050913" />
-  <title>Connected Apps | UNBOUND AI</title>
+  <title>Connected Apps | Unbound Intelligence</title>
   <style>
     :root { color-scheme: dark; --bg:#050913; --panel:rgba(7,14,27,.9); --line:rgba(107,193,255,.28); --text:#f6fbff; --muted:#aab8c9; --blue:#6bc1ff; --gold:#ffad43; --green:#65e8a4; --red:#ff8d8d; }
     * { box-sizing:border-box; }
@@ -589,7 +589,7 @@
     });
 
     disconnectButton.addEventListener("click", async () => {
-      if (!confirm("Disconnect GitHub from UNBOUND AI?")) return;
+      if (!confirm("Disconnect GitHub from Unbound Intelligence?")) return;
       disconnectButton.disabled = true; setStatus("Disconnecting GitHub…");
       try { const payload = await api("/api/connections/github", { method:"DELETE" }); repoList.innerHTML = ""; setStatus(payload.warning || "GitHub disconnected."); await refresh(); }
       catch (error) { setStatus(error.message); }
@@ -632,7 +632,7 @@
     });
 
     googleDisconnectButton.addEventListener("click", async () => {
-      if (!confirm("Disconnect Google Workspace from UNBOUND AI?")) return;
+      if (!confirm("Disconnect Google Workspace from Unbound Intelligence?")) return;
       googleDisconnectButton.disabled = true; setGoogleStatus("Disconnecting Google Workspace…");
       try { const payload = await api("/api/connections/google", { method:"DELETE" }); googleResults.innerHTML = ""; setGoogleStatus(payload.warning || "Google Workspace disconnected."); await refresh(); }
       catch (error) { setGoogleStatus(error.message); }
@@ -665,7 +665,7 @@
     });
 
     slackDisconnectButton.addEventListener("click", async () => {
-      if (!confirm("Disconnect Slack from UNBOUND AI?")) return;
+      if (!confirm("Disconnect Slack from Unbound Intelligence?")) return;
       slackDisconnectButton.disabled = true; setSlackStatus("Disconnecting Slack…");
       try {
         const payload = await api("/api/connections/slack", { method:"DELETE" });
@@ -722,7 +722,7 @@
     });
 
     microsoftDisconnectButton.addEventListener("click", async () => {
-      if (!confirm("Disconnect Microsoft 365 from UNBOUND AI?")) return;
+      if (!confirm("Disconnect Microsoft 365 from Unbound Intelligence?")) return;
       microsoftDisconnectButton.disabled = true; setMicrosoftStatus("Disconnecting Microsoft 365…");
       try {
         const payload = await api("/api/connections/microsoft", { method:"DELETE" });

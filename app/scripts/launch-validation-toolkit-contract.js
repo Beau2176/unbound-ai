@@ -26,7 +26,7 @@ function fakeFetch(url, options = {}) {
   assert.strictEqual(options.method, "GET", "validation network traffic must be GET-only");
   if (parsed.pathname === "/") {
     return Promise.resolve(new Response(
-      '<html><head><title>UNBOUND AI</title></head><body>UNBOUND AI<script src="/adult-step-up.js?v=095"></script><script src="/voice-media-shortcuts.js?v=20260914"></script></body></html>',
+      '<html><head><title>Unbound Intelligence</title></head><body>Unbound Intelligence<script src="/adult-step-up.js?v=095"></script><script src="/voice-media-shortcuts.js?v=20260914"></script></body></html>',
       { status: 200, headers: { "content-type": "text/html; charset=utf-8" } }
     ));
   }
@@ -43,7 +43,7 @@ function fakeFetch(url, options = {}) {
     }));
   }
   if (["/terms.html", "/privacy.html"].includes(parsed.pathname)) {
-    return Promise.resolve(new Response("<!doctype html><title>UNBOUND AI</title>", {
+    return Promise.resolve(new Response("<!doctype html><title>Unbound Intelligence</title>", {
       status: 200,
       headers: { "content-type": "text/html; charset=utf-8" }
     }));

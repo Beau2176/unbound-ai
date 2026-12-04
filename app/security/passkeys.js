@@ -38,7 +38,7 @@ function getPasskeyConfig(env = process.env) {
   const origins = Array.from(new Set([primaryOrigin, ...configuredOrigins]));
 
   return {
-    rpName: String(env.PASSKEY_RP_NAME || "UNBOUND AI").trim().slice(0, 64) || "UNBOUND AI",
+    rpName: String(env.PASSKEY_RP_NAME || "Unbound Intelligence").trim().slice(0, 64) || "Unbound Intelligence",
     rpID,
     origin: primaryOrigin,
     origins,

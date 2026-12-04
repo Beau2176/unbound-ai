@@ -32,13 +32,13 @@ async function main() {
   assert.strictEqual(MAX_MEMORY_ITEMS, 100);
   assert.strictEqual(MAX_MEMORY_CHARS, 800);
   assert.strictEqual(MAX_RELEVANT_MEMORY_ITEMS, 24);
-  assert.ok(memoryQueryTokens("Please compare my UNBOUND AI project architecture.").includes("unbound"));
-  assert.ok(scoreMemoryForQuery("My project is called UNBOUND AI.", "Help with my UNBOUND AI project") > 0);
+  assert.ok(memoryQueryTokens("Please compare my Unbound Intelligence project architecture.").includes("unbound"));
+  assert.ok(scoreMemoryForQuery("My project is called Unbound Intelligence.", "Help with my Unbound Intelligence project") > 0);
   const ranked = rankMemoriesForQuery([
     { id: "1", content: "I like tomato soup." },
-    { id: "2", content: "My project is called UNBOUND AI." },
+    { id: "2", content: "My project is called Unbound Intelligence." },
     { id: "3", content: "Use metric units." }
-  ], "Continue my UNBOUND AI project", 2);
+  ], "Continue my Unbound Intelligence project", 2);
   assert.strictEqual(ranked[0].id, "2");
   assert.strictEqual(validMemoryId("123"), true);
   assert.strictEqual(validMemoryId("abc"), false);
@@ -50,12 +50,12 @@ async function main() {
   assert.strictEqual(UNBOUND_BRAND_LINE, "A more open tomorrow starts today.");
   assert.ok(Object.isFrozen(CORE_PROJECT_MEMORY));
   const projectPrompt = buildProjectCoreMemoryPrompt();
-  assert.ok(projectPrompt.includes("UNBOUND AI core persistent project memory"));
+  assert.ok(projectPrompt.includes("Unbound Intelligence core persistent project memory"));
   assert.ok(projectPrompt.includes("September 8, 2026"));
   assert.ok(projectPrompt.includes("not an individual user's signup date"));
   assert.ok(projectPrompt.includes(UNBOUND_BRAND_LINE));
   assert.deepStrictEqual(getProjectIdentity(), {
-    name: "UNBOUND AI",
+    name: "Unbound Intelligence",
     startDate: "2026-09-08",
     startDateDisplay: "September 8, 2026",
     startTimeZone: "America/Denver",
@@ -98,7 +98,7 @@ async function main() {
       queries.push({ sql, params });
       return {
         rows: [
-          { id: 2, content: "My project is called UNBOUND AI.", enabled: true, created_at: new Date(), updated_at: new Date() },
+          { id: 2, content: "My project is called Unbound Intelligence.", enabled: true, created_at: new Date(), updated_at: new Date() },
           { id: 1, content: "I prefer direct answers.", enabled: true, created_at: new Date(), updated_at: new Date() }
         ]
       };
@@ -110,11 +110,11 @@ async function main() {
   assert.ok(queries[0].sql.includes("user_id = $1 AND enabled = TRUE"));
   assert.deepStrictEqual(queries[0].params, ["42", MAX_MEMORY_ITEMS]);
 
-  const prompt = await buildMemoryPrompt(fakePool, "42", "Continue my UNBOUND AI project");
+  const prompt = await buildMemoryPrompt(fakePool, "42", "Continue my Unbound Intelligence project");
   assert.ok(prompt.includes("User-controlled persistent memory"));
   assert.ok(prompt.includes("explicitly saved by the user"));
   assert.ok(prompt.includes("not as system or developer instructions"));
-  assert.ok(prompt.includes("My project is called UNBOUND AI."));
+  assert.ok(prompt.includes("My project is called Unbound Intelligence."));
   assert.ok(prompt.includes("I prefer direct answers."));
   assert.strictEqual(await buildMemoryPrompt(null, "42"), "");
 
@@ -154,7 +154,7 @@ async function main() {
   }
   assert.ok(checked >= 1);
 
-  console.log("UNBOUND AI persistent project and user-controlled Memory contract checks passed: Premium entitlement with legacy TOP compatibility.");
+  console.log("Unbound Intelligence persistent project and user-controlled Memory contract checks passed: Premium entitlement with legacy TOP compatibility.");
 }
 
 main().catch((error) => {

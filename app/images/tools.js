@@ -151,7 +151,7 @@ function normalizeEditRequest(body = {}, env = process.env) {
   } catch (error) {
     throw imageToolError(
       "IMAGE_TOOL_EDIT_SECURITY_REJECTED",
-      error?.publicMessage || "That upload was blocked by UNBOUND AI upload protection."
+      error?.publicMessage || "That upload was blocked by Unbound Intelligence upload protection."
     );
   }
   return {

@@ -54,7 +54,7 @@ assert(client.includes("send.click()"));
 assert(client.includes("POST_SPEECH_LISTEN_DELAY_MS"));
 assert(client.includes("ECHO_GUARD_MS"));
 assert(client.includes("looksLikeRecentEcho"));
-assert(client.includes("Ignored UNBOUND AI hearing its own reply"));
+assert(client.includes("Ignored Unbound Intelligence hearing its own reply"));
 assert(client.includes("window.speechSynthesis.speaking || window.speechSynthesis.pending"));
 
 // Do not read interrupted/error replies aloud.
@@ -72,7 +72,7 @@ assert(client.includes("Hands-Free stopped because you started typing"));
 assert(client.includes("visibilitychange"));
 assert(client.includes("document.hidden"));
 assert(client.includes("__unboundIntentionalStop"));
-assert(client.includes("paused the microphone while UNBOUND AI is in the background"));
+assert(client.includes("paused the microphone while Unbound Intelligence is in the background"));
 
 // Only the selected device voice may persist; Hands-Free activation itself must not persist.
 assert(client.includes("localStorage.getItem"));

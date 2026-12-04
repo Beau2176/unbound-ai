@@ -127,7 +127,7 @@ function createConnectionsRouter({ getPool } = {}) {
         connections
       });
     } catch (error) {
-      console.error("UNBOUND AI CONNECTED APPS STATUS ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence CONNECTED APPS STATUS ERROR:", error?.code || error?.message || "unknown");
       return res.status(500).json({ error: "Could not load Connected Apps status." });
     }
   });
@@ -167,7 +167,7 @@ function createConnectionsRouter({ getPool } = {}) {
         expiresInSeconds: OAUTH_STATE_TTL_MINUTES * 60
       });
     } catch (error) {
-      console.error("UNBOUND AI GOOGLE WORKSPACE AUTHORIZE ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence GOOGLE WORKSPACE AUTHORIZE ERROR:", error?.code || error?.message || "unknown");
       return res.status(Number(error?.statusCode) || 500).json({
         error: "Could not start Google Workspace authorization.",
         code: error?.code || "GOOGLE_WORKSPACE_AUTHORIZE_FAILED"
@@ -214,7 +214,7 @@ function createConnectionsRouter({ getPool } = {}) {
       );
       return res.redirect("/connected-apps.html?google=connected");
     } catch (error) {
-      console.error("UNBOUND AI GOOGLE WORKSPACE CALLBACK ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence GOOGLE WORKSPACE CALLBACK ERROR:", error?.code || error?.message || "unknown");
       return res.redirect("/connected-apps.html?google=failed");
     }
   });
@@ -233,7 +233,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       const statusCode = Number(error?.statusCode) || 502;
-      console.error("UNBOUND AI GOOGLE MAIL LIST ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence GOOGLE MAIL LIST ERROR:", error?.code || error?.message || "unknown");
       return res.status(statusCode).json({
         error: statusCode === 401
           ? "Google Workspace authorization expired. Reconnect Google Workspace."
@@ -261,7 +261,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       const statusCode = Number(error?.statusCode) || 502;
-      console.error("UNBOUND AI GOOGLE CALENDAR LIST ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence GOOGLE CALENDAR LIST ERROR:", error?.code || error?.message || "unknown");
       return res.status(statusCode).json({
         error: statusCode === 401
           ? "Google Workspace authorization expired. Reconnect Google Workspace."
@@ -290,7 +290,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       const statusCode = Number(error?.statusCode) || 502;
-      console.error("UNBOUND AI GOOGLE DRIVE LIST ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence GOOGLE DRIVE LIST ERROR:", error?.code || error?.message || "unknown");
       return res.status(statusCode).json({
         error: statusCode === 401
           ? "Google Workspace authorization expired. Reconnect Google Workspace."
@@ -335,7 +335,7 @@ function createConnectionsRouter({ getPool } = {}) {
         providerRevoked = Boolean(revoked.revoked);
       } catch (error) {
         providerWarning = "UNBOUND removed the local Google Workspace connection, but provider revocation could not be confirmed. Review your Google Account app access if needed.";
-        console.warn("UNBOUND AI GOOGLE PROVIDER REVOCATION WARNING:", error?.code || error?.message || "unknown");
+        console.warn("Unbound Intelligence GOOGLE PROVIDER REVOCATION WARNING:", error?.code || error?.message || "unknown");
       }
       await deleteConnection(client, req.user.id, "google_workspace");
       await client.query(
@@ -353,7 +353,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       await client.query("ROLLBACK").catch(() => {});
-      console.error("UNBOUND AI GOOGLE DISCONNECT ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence GOOGLE DISCONNECT ERROR:", error?.code || error?.message || "unknown");
       return res.status(500).json({ error: "Could not disconnect Google Workspace." });
     } finally {
       client.release();
@@ -396,7 +396,7 @@ function createConnectionsRouter({ getPool } = {}) {
         expiresInSeconds: OAUTH_STATE_TTL_MINUTES * 60
       });
     } catch (error) {
-      console.error("UNBOUND AI MICROSOFT 365 AUTHORIZE ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence MICROSOFT 365 AUTHORIZE ERROR:", error?.code || error?.message || "unknown");
       return res.status(Number(error?.statusCode) || 500).json({
         error: "Could not start Microsoft 365 authorization.",
         code: error?.code || "MICROSOFT_365_AUTHORIZE_FAILED"
@@ -441,7 +441,7 @@ function createConnectionsRouter({ getPool } = {}) {
       );
       return res.redirect("/connected-apps.html?microsoft=connected");
     } catch (error) {
-      console.error("UNBOUND AI MICROSOFT 365 CALLBACK ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence MICROSOFT 365 CALLBACK ERROR:", error?.code || error?.message || "unknown");
       return res.redirect("/connected-apps.html?microsoft=failed");
     }
   });
@@ -460,7 +460,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       const statusCode = Number(error?.statusCode) || 502;
-      console.error("UNBOUND AI MICROSOFT MAIL LIST ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence MICROSOFT MAIL LIST ERROR:", error?.code || error?.message || "unknown");
       return res.status(statusCode).json({
         error: statusCode === 401
           ? "Microsoft 365 authorization expired. Reconnect Microsoft 365."
@@ -490,7 +490,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       const statusCode = Number(error?.statusCode) || 502;
-      console.error("UNBOUND AI MICROSOFT CALENDAR LIST ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence MICROSOFT CALENDAR LIST ERROR:", error?.code || error?.message || "unknown");
       return res.status(statusCode).json({
         error: statusCode === 401
           ? "Microsoft 365 authorization expired. Reconnect Microsoft 365."
@@ -517,7 +517,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       const statusCode = Number(error?.statusCode) || 502;
-      console.error("UNBOUND AI MICROSOFT DRIVE LIST ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence MICROSOFT DRIVE LIST ERROR:", error?.code || error?.message || "unknown");
       return res.status(statusCode).json({
         error: statusCode === 401
           ? "Microsoft 365 authorization expired. Reconnect Microsoft 365."
@@ -560,7 +560,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       await client.query("ROLLBACK").catch(() => {});
-      console.error("UNBOUND AI MICROSOFT DISCONNECT ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence MICROSOFT DISCONNECT ERROR:", error?.code || error?.message || "unknown");
       return res.status(500).json({ error: "Could not disconnect Microsoft 365." });
     } finally {
       client.release();
@@ -602,7 +602,7 @@ function createConnectionsRouter({ getPool } = {}) {
         expiresInSeconds: OAUTH_STATE_TTL_MINUTES * 60
       });
     } catch (error) {
-      console.error("UNBOUND AI SLACK AUTHORIZE ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence SLACK AUTHORIZE ERROR:", error?.code || error?.message || "unknown");
       return res.status(Number(error?.statusCode) || 500).json({
         error: "Could not start Slack authorization.",
         code: error?.code || "SLACK_AUTHORIZE_FAILED"
@@ -649,7 +649,7 @@ function createConnectionsRouter({ getPool } = {}) {
       );
       return res.redirect("/connected-apps.html?slack=connected");
     } catch (error) {
-      console.error("UNBOUND AI SLACK CALLBACK ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence SLACK CALLBACK ERROR:", error?.code || error?.message || "unknown");
       return res.redirect("/connected-apps.html?slack=failed");
     }
   });
@@ -667,7 +667,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       const statusCode = Number(error?.statusCode) || 502;
-      console.error("UNBOUND AI SLACK CHANNEL LIST ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence SLACK CHANNEL LIST ERROR:", error?.code || error?.message || "unknown");
       return res.status(statusCode).json({
         error: statusCode === 401
           ? "Slack authorization expired. Reconnect Slack."
@@ -698,7 +698,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       const statusCode = Number(error?.statusCode) || 502;
-      console.error("UNBOUND AI SLACK HISTORY ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence SLACK HISTORY ERROR:", error?.code || error?.message || "unknown");
       return res.status(statusCode).json({
         error: statusCode === 400
           ? "Slack channel ID is invalid."
@@ -739,7 +739,7 @@ function createConnectionsRouter({ getPool } = {}) {
         providerRevoked = Boolean(revoked.revoked);
       } catch (error) {
         providerWarning = "UNBOUND removed the local Slack connection, but provider revocation could not be confirmed. Review your Slack app authorizations if needed.";
-        console.warn("UNBOUND AI SLACK PROVIDER REVOCATION WARNING:", error?.code || error?.message || "unknown");
+        console.warn("Unbound Intelligence SLACK PROVIDER REVOCATION WARNING:", error?.code || error?.message || "unknown");
       }
       await deleteConnection(client, req.user.id, "slack");
       await client.query(
@@ -757,7 +757,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       await client.query("ROLLBACK").catch(() => {});
-      console.error("UNBOUND AI SLACK DISCONNECT ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence SLACK DISCONNECT ERROR:", error?.code || error?.message || "unknown");
       return res.status(500).json({ error: "Could not disconnect Slack." });
     } finally {
       client.release();
@@ -796,7 +796,7 @@ function createConnectionsRouter({ getPool } = {}) {
         expiresInSeconds: OAUTH_STATE_TTL_MINUTES * 60
       });
     } catch (error) {
-      console.error("UNBOUND AI GITHUB AUTHORIZE ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence GITHUB AUTHORIZE ERROR:", error?.code || error?.message || "unknown");
       return res.status(500).json({ error: "Could not start GitHub authorization." });
     }
   });
@@ -832,7 +832,7 @@ function createConnectionsRouter({ getPool } = {}) {
       await saveTokens(pool, req.user.id, account, tokens);
       return res.redirect("/connected-apps.html?github=connected");
     } catch (error) {
-      console.error("UNBOUND AI GITHUB CALLBACK ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence GITHUB CALLBACK ERROR:", error?.code || error?.message || "unknown");
       return res.redirect("/connected-apps.html?github=failed");
     }
   });
@@ -851,7 +851,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       const statusCode = Number(error?.statusCode) || (String(error?.code || "").includes("REAUTH") ? 401 : 502);
-      console.error("UNBOUND AI GITHUB REPOSITORY LIST ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence GITHUB REPOSITORY LIST ERROR:", error?.code || error?.message || "unknown");
       return res.status(statusCode).json({
         error: statusCode === 401
           ? "GitHub authorization expired. Reconnect GitHub."
@@ -883,7 +883,7 @@ function createConnectionsRouter({ getPool } = {}) {
         providerRevoked = Boolean(revoked.revoked || revoked.alreadyRevoked);
       } catch (error) {
         providerWarning = "UNBOUND removed the local connection, but GitHub token revocation could not be confirmed. Review installed GitHub Apps if needed.";
-        console.warn("UNBOUND AI GITHUB PROVIDER REVOCATION WARNING:", error?.code || error?.message || "unknown");
+        console.warn("Unbound Intelligence GITHUB PROVIDER REVOCATION WARNING:", error?.code || error?.message || "unknown");
       }
       await deleteConnection(client, req.user.id, "github");
       await client.query(
@@ -901,7 +901,7 @@ function createConnectionsRouter({ getPool } = {}) {
       });
     } catch (error) {
       await client.query("ROLLBACK").catch(() => {});
-      console.error("UNBOUND AI GITHUB DISCONNECT ERROR:", error?.code || error?.message || "unknown");
+      console.error("Unbound Intelligence GITHUB DISCONNECT ERROR:", error?.code || error?.message || "unknown");
       return res.status(500).json({ error: "Could not disconnect GitHub." });
     } finally {
       client.release();

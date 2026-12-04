@@ -217,4 +217,4 @@ for (const envPath of [path.join(repoRoot, ".env"), path.join(appRoot, ".env")])
   }
 }
 
-console.log("UNBOUND AI security contract checks passed.");
+console.log("Unbound Intelligence security contract checks passed.");

@@ -114,7 +114,7 @@ function main() {
   assert.strictEqual(count(composed, IMAGES_NAV_LINK), 1);
   assert.strictEqual(count(composed, '<script src="/email-account-ui.js" defer></script>'), 1);
 
-  console.log("UNBOUND AI image-understanding contract checks passed: Premium entitlement with legacy TOP compatibility.");
+  console.log("Unbound Intelligence image-understanding contract checks passed: Premium entitlement with legacy TOP compatibility.");
 }
 
 main();

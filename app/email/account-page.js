@@ -15,13 +15,13 @@ function injectEmailAccountUi(html) {
   const lastIndex = rawSource.lastIndexOf(marker);
 
   if (firstIndex === -1 || firstIndex !== lastIndex) {
-    const error = new Error("UNBOUND AI account page body marker is missing or ambiguous.");
+    const error = new Error("Unbound Intelligence account page body marker is missing or ambiguous.");
     error.code = "EMAIL_ACCOUNT_UI_BODY_MARKER_INVALID";
     throw error;
   }
 
   if (rawSource.includes(ACCOUNT_UI_SCRIPT)) {
-    const error = new Error("UNBOUND AI email account UI script is already injected.");
+    const error = new Error("Unbound Intelligence email account UI script is already injected.");
     error.code = "EMAIL_ACCOUNT_UI_ALREADY_INJECTED";
     throw error;
   }
@@ -43,8 +43,8 @@ async function sendAccountIndexPage(_req, res) {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     return res.send(html);
   } catch (error) {
-    console.error("UNBOUND AI ACCOUNT PAGE INJECTION ERROR:", error?.message || error);
-    return res.status(500).type("text/plain").send("UNBOUND AI could not load the account interface.");
+    console.error("Unbound Intelligence ACCOUNT PAGE INJECTION ERROR:", error?.message || error);
+    return res.status(500).type("text/plain").send("Unbound Intelligence could not load the account interface.");
   }
 }
 

@@ -87,7 +87,7 @@ function main() {
   assert.ok(centerIndex >= 0 && tasksIndex > centerIndex);
   assert.ok(startSource.includes("runtimeModule._compile(integratedSource, serverPath)"));
 
-  console.log("UNBOUND AI scheduled-task server integration checks passed.");
+  console.log("Unbound Intelligence scheduled-task server integration checks passed.");
 }
 
 main();

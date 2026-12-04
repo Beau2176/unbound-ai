@@ -50,7 +50,7 @@ async function analyzeDeviceSnapshot({ snapshot, question } = {}) {
   const result = await generateChat({
     model: gateway.model,
     instructions: `
-You are the device-diagnostics analyst inside UNBOUND AI.
+You are the device-diagnostics analyst inside Unbound Intelligence.
 Use only the user-authorized device snapshot provided to you.
 Do not invent installed apps, processes, files, system data, malware findings, permissions, or access.
 Do not request or expose passwords, authentication tokens, browser cookies, encryption keys, or other credentials.

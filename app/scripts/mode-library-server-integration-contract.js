@@ -73,7 +73,7 @@ function main() {
   assert.ok(page.includes("/api/account/ai-preferences"));
   assert.ok(page.includes("styles = Array.isArray(data.styles)"));
 
-  console.log("UNBOUND AI Mode Library server integration checks passed.");
+  console.log("Unbound Intelligence Mode Library server integration checks passed.");
 }
 
 main();

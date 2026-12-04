@@ -37,9 +37,9 @@ try {
 }
 
 if (failures.length) {
-  console.error('UNBOUND AI voice readability contract failed.');
+  console.error('Unbound Intelligence voice readability contract failed.');
   for (const failure of failures) console.error(` - ${failure}`);
   process.exit(1);
 }
 
-console.log('UNBOUND AI voice readability checks passed.');
+console.log('Unbound Intelligence voice readability checks passed.');

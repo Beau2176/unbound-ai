@@ -16,7 +16,7 @@ function cleanMessage(value) {
   const message = String(value || "").trim();
   return (
     message ||
-    "UNBOUND AI is temporarily in maintenance mode. Please try again shortly."
+    "Unbound Intelligence is temporarily in maintenance mode. Please try again shortly."
   ).slice(0, 500);
 }
 

@@ -144,7 +144,7 @@
         id: "unboundVoiceCameraShortcut",
         icon: "📷",
         label: "Camera",
-        title: "Open the camera to take a photo for UNBOUND AI",
+        title: "Open the camera to take a photo for Unbound Intelligence",
         onClick: () => runExistingControl("unboundPhotoButton", "Camera capture is not ready on this device yet.")
       }),
       makeShortcut({

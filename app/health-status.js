@@ -102,7 +102,7 @@
       const payload = await response.json();
       render(payload);
     } catch (_) {
-      render({ overall:'red', message:'UNBOUND AI cannot reach its internal diagnostic service.', checkedAt:new Date().toISOString(), components:{} });
+      render({ overall:'red', message:'Unbound Intelligence cannot reach its internal diagnostic service.', checkedAt:new Date().toISOString(), components:{} });
     }
   }
 

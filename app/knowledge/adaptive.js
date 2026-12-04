@@ -276,7 +276,7 @@ ${lines.join("\n")}
 `
     };
   } catch (error) {
-    console.warn("UNBOUND AI ADAPTIVE KNOWLEDGE LOOKUP WARNING:", error?.message || error);
+    console.warn("Unbound Intelligence ADAPTIVE KNOWLEDGE LOOKUP WARNING:", error?.message || error);
     return { prompt: "", exactFresh: false, items: [] };
   }
 }

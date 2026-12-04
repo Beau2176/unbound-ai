@@ -31,7 +31,7 @@ function replaceExactlyCount(source, marker, replacement, expectedCount, label) 
 function integrateChatLatencyServerSource(serverSource) {
   let source = String(serverSource || "");
   if (!source.trim()) {
-    const error = new Error("UNBOUND AI server source is empty.");
+    const error = new Error("Unbound Intelligence server source is empty.");
     error.code = "CHAT_LATENCY_SERVER_INTEGRATION_SOURCE_EMPTY";
     throw error;
   }
@@ -130,7 +130,7 @@ function integrateChatLatencyServerSource(serverSource) {
 
   const adultMarker = `  const user = req.user || (await findSessionUser(req));
   if (!user) {
-    const error = new Error("Sign in before using age-restricted UNBOUND AI features.");
+    const error = new Error("Sign in before using age-restricted Unbound Intelligence features.");
     error.statusCode = 401;
     throw error;
   }
@@ -138,7 +138,7 @@ function integrateChatLatencyServerSource(serverSource) {
   const ageVerification = await buildAgeVerificationState(user.id);`;
   const adultReplacement = `  const user = req.user || (await findSessionUser(req));
   if (!user) {
-    const error = new Error("Sign in before using age-restricted UNBOUND AI features.");
+    const error = new Error("Sign in before using age-restricted Unbound Intelligence features.");
     error.statusCode = 401;
     throw error;
   }

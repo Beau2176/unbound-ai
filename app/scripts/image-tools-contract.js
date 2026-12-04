@@ -157,7 +157,7 @@ function main() {
   assert.ok(routes.includes('eventType: "image_generation"'));
   assert.ok(routes.includes('eventType: "image_edit"'));
 
-  console.log("UNBOUND AI image-tools contract checks passed: Ultra entitlement with legacy TOP compatibility.");
+  console.log("Unbound Intelligence image-tools contract checks passed: Ultra entitlement with legacy TOP compatibility.");
 }
 
 main();

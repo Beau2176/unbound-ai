@@ -91,7 +91,7 @@ function main() {
   const fileIndex = startSource.indexOf("integrateFileAnalysisServerSource(billingIntegratedSource)");
   assert.ok(emailIndex >= 0 && billingIndex > emailIndex && fileIndex > billingIndex);
 
-  console.log("UNBOUND AI file-analysis server integration checks passed.");
+  console.log("Unbound Intelligence file-analysis server integration checks passed.");
 }
 
 main();

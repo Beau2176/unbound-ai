@@ -53,7 +53,7 @@ async function main() {
   };
 
   const result = await synthesizeSpeech({
-    text: "Welcome to UNBOUND AI.",
+    text: "Welcome to Unbound Intelligence.",
     env: {
       HEYGEN_API_KEY: "secret-value",
       HEYGEN_VOICE_ID: privateVoiceId
@@ -163,7 +163,7 @@ async function main() {
     (error) => error && error.code === "OPENAI_SPEECH_NOT_CONFIGURED"
   );
 
-  console.log("UNBOUND AI HeyGen and named OpenAI voice checks passed.");
+  console.log("Unbound Intelligence HeyGen and named OpenAI voice checks passed.");
 }
 
 main().catch((error) => {

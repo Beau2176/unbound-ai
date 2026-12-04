@@ -44,4 +44,4 @@ assert(integrated.includes('app.get("/voice-presets.js"'), "device voice script 
 assert(integrated.includes('/voice-presets.js?v=109'), "homepage should continue loading the voice enhancer route");
 assert(integrated.includes('injectVoiceListenControl'), "stable Voice / Listen control injection must remain in place");
 
-console.log("UNBOUND AI distinct Android operating-system voice picker and local Auto-Read checks passed.");
+console.log("Unbound Intelligence distinct Android operating-system voice picker and local Auto-Read checks passed.");

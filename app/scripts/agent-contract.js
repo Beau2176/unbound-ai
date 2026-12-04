@@ -152,7 +152,7 @@ async function main() {
   assert.ok(indexHtml.includes(AGENTS_NAV_LINK));
 
   const page = fs.readFileSync(path.join(__dirname, "..", "agents.html"), "utf8");
-  assert.ok(page.includes("UNBOUND AI · TOP"));
+  assert.ok(page.includes("Unbound Intelligence · TOP"));
   assert.ok(page.includes("/api/agents/runs"));
   assert.ok(page.includes("cannot yet send messages"));
   const scriptPattern = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
@@ -166,7 +166,7 @@ async function main() {
   }
   assert.ok(checked >= 1);
 
-  console.log("UNBOUND AI bounded Agent contract checks passed.");
+  console.log("Unbound Intelligence bounded Agent contract checks passed.");
 }
 
 main().catch((error) => {

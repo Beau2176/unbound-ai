@@ -60,7 +60,7 @@ function main() {
   assert.ok(registrationResponsePosition > registrationAttemptPosition);
   assert.match(
     integrated,
-    /registrationEmailVerification\.state === "failed"[\s\S]*console\.warn\("UNBOUND AI registration email verification could not be completed\."\)/
+    /registrationEmailVerification\.state === "failed"[\s\S]*console\.warn\("Unbound Intelligence registration email verification could not be completed\."\)/
   );
 
   const schemaPosition = integrated.indexOf("await initializeEmailVerificationSchema(pool);");

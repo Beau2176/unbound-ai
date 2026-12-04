@@ -86,7 +86,7 @@ function createVoiceRouter({ env = process.env, getPool = null, assertUsageBudge
         await recordNaturalVoiceUsage(getPool, req.user?.id || null);
       } catch (usageError) {
         console.error(
-          "UNBOUND AI NATURAL VOICE USAGE RECORD ERROR:",
+          "Unbound Intelligence NATURAL VOICE USAGE RECORD ERROR:",
           usageError?.code || usageError?.message || "unknown"
         );
       }
@@ -110,7 +110,7 @@ function createVoiceRouter({ env = process.env, getPool = null, assertUsageBudge
           : safeOpenAiSpeechError(error);
       if (safe.code === "OPENAI_SPEECH_PROVIDER_FAILED") {
         console.error(
-          "UNBOUND AI NATURAL VOICE PROVIDER ERROR:",
+          "Unbound Intelligence NATURAL VOICE PROVIDER ERROR:",
           error?.code || error?.status || error?.name || "provider-error"
         );
       }
@@ -135,7 +135,7 @@ function createVoiceRouter({ env = process.env, getPool = null, assertUsageBudge
         await recordVoiceUsage(getPool, req.user?.id || null);
       } catch (usageError) {
         console.error(
-          "UNBOUND AI VOICE USAGE RECORD ERROR:",
+          "Unbound Intelligence VOICE USAGE RECORD ERROR:",
           usageError?.code || usageError?.message || "unknown"
         );
       }
@@ -167,7 +167,7 @@ function createVoiceRouter({ env = process.env, getPool = null, assertUsageBudge
           : safeHeyGenVoiceError(error);
       if (safe.code === "VOICE_PROVIDER_FAILED") {
         console.error(
-          "UNBOUND AI VOICE PROVIDER ERROR:",
+          "Unbound Intelligence VOICE PROVIDER ERROR:",
           error?.code || error?.status || error?.name || "provider-error"
         );
       }

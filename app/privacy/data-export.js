@@ -24,7 +24,7 @@ function buildDataExport({
 } = {}) {
   return {
     exportVersion: 1,
-    product: "UNBOUND AI",
+    product: "Unbound Intelligence",
     exportedAt,
     privacy: {
       excludesAuthenticationSecrets: true,

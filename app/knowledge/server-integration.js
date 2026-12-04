@@ -29,7 +29,7 @@ function replaceExpectedCount(source, marker, replacement, expected, label) {
 function integrateAdaptiveKnowledgeServerSource(serverSource) {
   let source = String(serverSource || "");
   if (!source.trim()) {
-    const error = new Error("UNBOUND AI server source is empty.");
+    const error = new Error("Unbound Intelligence server source is empty.");
     error.code = "ADAPTIVE_KNOWLEDGE_SOURCE_EMPTY";
     throw error;
   }
@@ -88,7 +88,7 @@ function integrateAdaptiveKnowledgeServerSource(serverSource) {
   source = replaceExactlyOnce(
     source,
     researchMetadata,
-    `${researchMetadata}\n\n    void learnFromResearch(pool, {\n      query: message,\n      answer: aiResponse.reply,\n      research: researchMetadata\n    }).catch((error) => {\n      console.warn("UNBOUND AI ADAPTIVE KNOWLEDGE LEARNING WARNING:", error?.message || error);\n    });`,
+    `${researchMetadata}\n\n    void learnFromResearch(pool, {\n      query: message,\n      answer: aiResponse.reply,\n      research: researchMetadata\n    }).catch((error) => {\n      console.warn("Unbound Intelligence ADAPTIVE KNOWLEDGE LEARNING WARNING:", error?.message || error);\n    });`,
     "knowledge-research-learning"
   );
 

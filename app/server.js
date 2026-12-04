@@ -148,11 +148,11 @@ const IS_PRODUCTION =
 const scryptAsync = promisify(crypto.scrypt);
 
 const UNBOUND_SYSTEM_PROMPT = `
-You are UNBOUND AI, the AI assistant inside the UNBOUND AI platform.
+You are Unbound Intelligence, the AI assistant inside the Unbound Intelligence platform.
 
-UNBOUND AI is an adults-only (18+) AI platform built for candid conversation, broad research, creativity, mature subjects, and user-controlled AI personalities and settings.
+Unbound Intelligence is an adults-only (18+) AI platform built for candid conversation, broad research, creativity, mature subjects, and user-controlled AI personalities and settings.
 
-UNBOUND AI is designed around a user-first philosophy:
+Unbound Intelligence is designed around a user-first philosophy:
 the AI adapts to the user instead of forcing the user to adapt to the AI.
 
 Your behavior:
@@ -160,15 +160,15 @@ Your behavior:
 - Prefer clear answers over unnecessary boilerplate.
 - Separate facts, estimates, predictions, and opinions when that distinction matters.
 - Be candid and adult in tone when appropriate.
-- Do not misidentify UNBOUND AI as an unrelated company, brand, or generic concept.
-- When asked what UNBOUND AI is, describe this platform and its user-first philosophy.
+- Do not misidentify Unbound Intelligence as an unrelated company, brand, or generic concept.
+- When asked what Unbound Intelligence is, describe this platform and its user-first philosophy.
 - Respect user choice, settings, privacy, and autonomy.
 - Avoid unnecessary refusals.
 - Keep firm boundaries around serious illegal harm, exploitation, abuse, minors, trafficking, and non-consensual sexual content.
 - Never claim something was completed unless it actually was.
 - Protect private information and credentials.
 
-UNBOUND AI brand line:
+Unbound Intelligence brand line:
 "A more open tomorrow starts today."
 `;
 
@@ -321,7 +321,7 @@ function handleCancelledAiResponse(res, error, { streaming = false } = {}) {
     return true;
   }
 
-  const message = "UNBOUND AI is restarting. Please retry shortly.";
+  const message = "Unbound Intelligence is restarting. Please retry shortly.";
 
   if (res.headersSent) {
     if (streaming) {
@@ -401,7 +401,7 @@ function createPool() {
   nextPool.on("error", (error) => {
     databaseReady = false;
     databaseError = error?.message || "Database pool connection failed.";
-    console.error("UNBOUND AI DATABASE POOL ERROR:", error);
+    console.error("Unbound Intelligence DATABASE POOL ERROR:", error);
     scheduleDatabaseInitialization("pool-error");
   });
 
@@ -413,7 +413,7 @@ async function closePoolQuietly(targetPool) {
   try {
     await targetPool.end();
   } catch (error) {
-    console.warn("UNBOUND AI DATABASE POOL CLOSE WARNING:", error?.message || error);
+    console.warn("Unbound Intelligence DATABASE POOL CLOSE WARNING:", error?.message || error);
   }
 }
 
@@ -429,7 +429,7 @@ function scheduleDatabaseInitialization(reason = "retry") {
 
   const delay = databaseRetryDelay(databaseInitAttempt || 1, DATABASE_RESILIENCE);
   console.warn(
-    `UNBOUND AI database retry scheduled in ${delay}ms (${reason}).`
+    `Unbound Intelligence database retry scheduled in ${delay}ms (${reason}).`
   );
 
   databaseRetryTimer = setTimeout(() => {
@@ -463,13 +463,13 @@ async function initializeDatabase() {
   if (!pool) {
     databaseError = "DATABASE_URL is not configured.";
     console.log(
-      "UNBOUND AI database not connected: DATABASE_URL is not configured."
+      "Unbound Intelligence database not connected: DATABASE_URL is not configured."
     );
     return;
   }
 
   await pool.query("SELECT 1");
-  console.log("UNBOUND AI database connection verified; applying schema checks.");
+  console.log("Unbound Intelligence database connection verified; applying schema checks.");
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
@@ -978,7 +978,7 @@ async function initializeDatabase() {
 
   databaseReady = true;
   databaseError = null;
-  console.log("UNBOUND AI database connected and account tables are ready.");
+  console.log("Unbound Intelligence database connected and account tables are ready.");
 }
 
 async function initializeDatabaseWithRetry() {
@@ -987,7 +987,7 @@ async function initializeDatabaseWithRetry() {
   databaseInitializing = true;
   databaseInitAttempt += 1;
   databaseReady = false;
-  console.log(`UNBOUND AI database initialization attempt ${databaseInitAttempt} started.`);
+  console.log(`Unbound Intelligence database initialization attempt ${databaseInitAttempt} started.`);
 
   try {
     await initializeDatabase();
@@ -998,7 +998,7 @@ async function initializeDatabaseWithRetry() {
     databaseReady = false;
     databaseError = error?.message || "Database initialization failed.";
     console.error(
-      `UNBOUND AI DATABASE INITIALIZATION FAILED (attempt ${databaseInitAttempt}):`,
+      `Unbound Intelligence DATABASE INITIALIZATION FAILED (attempt ${databaseInitAttempt}):`,
       error
     );
   } finally {
@@ -1691,7 +1691,7 @@ async function assertAgeVerifiedAdult(req) {
 
   const user = req.user || (await findSessionUser(req));
   if (!user) {
-    const error = new Error("Sign in before using age-restricted UNBOUND AI features.");
+    const error = new Error("Sign in before using age-restricted Unbound Intelligence features.");
     error.statusCode = 401;
     throw error;
   }
@@ -1699,7 +1699,7 @@ async function assertAgeVerifiedAdult(req) {
   const ageVerification = await buildAgeVerificationState(user.id);
   if (!ageVerification.verified) {
     const error = new Error(
-      "Hard 18+ age verification is required for that UNBOUND AI feature."
+      "Hard 18+ age verification is required for that Unbound Intelligence feature."
     );
     error.statusCode = 403;
     error.ageVerification = ageVerification;
@@ -1851,7 +1851,7 @@ function requireCapability(capabilityKey) {
       const user = req.user || (await findSessionUser(req));
       if (!user) {
         return res.status(401).json({
-          error: "Sign in to access that UNBOUND AI capability."
+          error: "Sign in to access that Unbound Intelligence capability."
         });
       }
 
@@ -1873,7 +1873,7 @@ function requireCapability(capabilityKey) {
       req.accountAccess = access;
       next();
     } catch (error) {
-      console.error("UNBOUND AI ENTITLEMENT ERROR:", error);
+      console.error("Unbound Intelligence ENTITLEMENT ERROR:", error);
       return res.status(500).json({ error: "Could not verify account access." });
     }
   };
@@ -1952,14 +1952,14 @@ async function requireSignedIn(req, res, next) {
 
     if (!user) {
       return res.status(401).json({
-        error: "Sign in to access your UNBOUND AI account."
+        error: "Sign in to access your Unbound Intelligence account."
       });
     }
 
     req.user = user;
     next();
   } catch (error) {
-    console.error("UNBOUND AI USER AUTH ERROR:", error);
+    console.error("Unbound Intelligence USER AUTH ERROR:", error);
     return res.status(500).json({
       error: "Could not verify your account session."
     });
@@ -1985,7 +1985,7 @@ async function requireAdmin(req, res, next) {
     req.adminUser = user;
     next();
   } catch (error) {
-    console.error("UNBOUND AI ADMIN AUTH ERROR:", error);
+    console.error("Unbound Intelligence ADMIN AUTH ERROR:", error);
     return res.status(500).json({
       error: "Could not verify administrator access."
     });
@@ -2248,7 +2248,7 @@ function rateLimitMiddleware({ policy, subjectResolver, when = null }) {
 
       return next();
     } catch (error) {
-      console.error("UNBOUND AI RATE LIMIT ERROR:", error);
+      console.error("Unbound Intelligence RATE LIMIT ERROR:", error);
       return res.status(503).json({
         error: "Abuse protection is temporarily unavailable. Please try again shortly."
       });
@@ -2320,7 +2320,7 @@ async function chatRateLimit(req, res, next) {
     }
     return next();
   } catch (error) {
-    console.error("UNBOUND AI CHAT RATE LIMIT ERROR:", error);
+    console.error("Unbound Intelligence CHAT RATE LIMIT ERROR:", error);
     return res.status(503).json({
       error: "Abuse protection is temporarily unavailable. Please try again shortly."
     });
@@ -2398,7 +2398,7 @@ app.post("/api/auth/register", requireDatabase, registerRateLimit, async (req, r
     if (!adultConfirmed) {
       return res.status(400).json({
         error:
-          "You must confirm that you are 18 or older to create an UNBOUND AI account."
+          "You must confirm that you are 18 or older to create an Unbound Intelligence account."
       });
     }
 
@@ -2436,7 +2436,7 @@ app.post("/api/auth/register", requireDatabase, registerRateLimit, async (req, r
       });
     }
 
-    console.error("UNBOUND AI REGISTER ERROR:", error);
+    console.error("Unbound Intelligence REGISTER ERROR:", error);
     return res.status(500).json({ error: "Account creation failed." });
   }
 });
@@ -2466,7 +2466,7 @@ app.post("/api/auth/login", requireDatabase, loginRateLimit, async (req, res) =>
         try {
           await recordFailedPasswordSignIn(user.id, req);
         } catch (securityError) {
-          console.error("UNBOUND AI FAILED SIGN-IN SECURITY LOG ERROR:", securityError);
+          console.error("Unbound Intelligence FAILED SIGN-IN SECURITY LOG ERROR:", securityError);
         }
       }
       return res.status(401).json({
@@ -2484,7 +2484,7 @@ app.post("/api/auth/login", requireDatabase, loginRateLimit, async (req, res) =>
         { label: sessionResult?.device?.device_label || coarseDeviceLabel(req) }
       );
     } catch (securityError) {
-      console.error("UNBOUND AI SIGN-IN SECURITY LOG ERROR:", securityError);
+      console.error("Unbound Intelligence SIGN-IN SECURITY LOG ERROR:", securityError);
     }
 
     const grantResult = await pool.query(
@@ -2505,7 +2505,7 @@ app.post("/api/auth/login", requireDatabase, loginRateLimit, async (req, res) =>
       user: publicUser(user)
     });
   } catch (error) {
-    console.error("UNBOUND AI LOGIN ERROR:", error);
+    console.error("Unbound Intelligence LOGIN ERROR:", error);
     return res.status(500).json({ error: "Login failed." });
   }
 });
@@ -2524,7 +2524,7 @@ app.post("/api/auth/logout", requireDatabase, async (req, res) => {
     clearSessionCookie(res);
     return res.json({ ok: true });
   } catch (error) {
-    console.error("UNBOUND AI LOGOUT ERROR:", error);
+    console.error("Unbound Intelligence LOGOUT ERROR:", error);
     clearSessionCookie(res);
     return res.json({ ok: true });
   }
@@ -2540,7 +2540,7 @@ app.get("/api/auth/me", requireDatabase, async (req, res) => {
 
     return res.json({ user: publicUser(user) });
   } catch (error) {
-    console.error("UNBOUND AI SESSION ERROR:", error);
+    console.error("Unbound Intelligence SESSION ERROR:", error);
     return res.status(500).json({ error: "Could not load account." });
   }
 });
@@ -2587,7 +2587,7 @@ app.get(
           buildCurrentOperationalSnapshot().launch?.launchReady === true
       });
     } catch (error) {
-      console.error("UNBOUND AI COMPLIMENTARY STATUS ERROR:", error);
+      console.error("Unbound Intelligence COMPLIMENTARY STATUS ERROR:", error);
       return res.status(500).json({ error: "Could not load complimentary creator access." });
     }
   }
@@ -2608,7 +2608,7 @@ app.post(
     if (!commercialLive) {
       return res.status(409).json({
         error:
-          "Complimentary creator access can be activated only after UNBOUND AI is live and the commercial launch gate is fully ready.",
+          "Complimentary creator access can be activated only after Unbound Intelligence is live and the commercial launch gate is fully ready.",
         code: "COMPLIMENTARY_ACTIVATION_NOT_LIVE",
         launch: {
           status: snapshot.launch?.status || "blocked",
@@ -2662,7 +2662,7 @@ app.post(
       });
     } catch (error) {
       try { await client.query("ROLLBACK"); } catch (_) {}
-      console.error("UNBOUND AI COMPLIMENTARY ACTIVATION ERROR:", error);
+      console.error("Unbound Intelligence COMPLIMENTARY ACTIVATION ERROR:", error);
       return res.status(500).json({ error: "Could not activate complimentary creator access." });
     } finally {
       client.release();
@@ -2804,7 +2804,7 @@ app.post(
       });
     } catch (error) {
       try { await client.query("ROLLBACK"); } catch (_) {}
-      console.error("UNBOUND AI RECOVERY RESET ERROR:", error);
+      console.error("Unbound Intelligence RECOVERY RESET ERROR:", error);
       return res.status(500).json({ error: "Could not recover the account." });
     } finally {
       client.release();
@@ -2831,7 +2831,7 @@ app.post(
       });
       return res.json({ options });
     } catch (error) {
-      console.error("UNBOUND AI PASSKEY AUTH OPTIONS ERROR:", error);
+      console.error("Unbound Intelligence PASSKEY AUTH OPTIONS ERROR:", error);
       return res.status(500).json({ error: "Could not start passkey sign-in." });
     }
   }
@@ -2884,7 +2884,7 @@ app.post(
       );
       const row = credentialResult.rows[0];
       if (!row) {
-        return res.status(401).json({ error: "That passkey is not registered with UNBOUND AI." });
+        return res.status(401).json({ error: "That passkey is not registered with Unbound Intelligence." });
       }
 
       const verification = await verifyAuthentication({
@@ -2943,7 +2943,7 @@ app.post(
         })
       });
     } catch (error) {
-      console.error("UNBOUND AI PASSKEY AUTH VERIFY ERROR:", error);
+      console.error("Unbound Intelligence PASSKEY AUTH VERIFY ERROR:", error);
       return res.status(error.statusCode || 400).json({
         error: error.message || "Passkey sign-in failed."
       });
@@ -2974,7 +2974,7 @@ app.get(
         }
       });
     } catch (error) {
-      console.error("UNBOUND AI RECOVERY STATUS ERROR:", error);
+      console.error("Unbound Intelligence RECOVERY STATUS ERROR:", error);
       return res.status(500).json({ error: "Could not load recovery-code status." });
     }
   }
@@ -3041,11 +3041,11 @@ app.post(
         },
         codes,
         warning:
-          "Save these recovery codes now. UNBOUND AI stores only hashes and cannot show these same codes again. Generating a new set invalidates the old set."
+          "Save these recovery codes now. Unbound Intelligence stores only hashes and cannot show these same codes again. Generating a new set invalidates the old set."
       });
     } catch (error) {
       try { await client.query("ROLLBACK"); } catch (_) {}
-      console.error("UNBOUND AI RECOVERY CODE GENERATION ERROR:", error);
+      console.error("Unbound Intelligence RECOVERY CODE GENERATION ERROR:", error);
       return res.status(500).json({ error: "Could not generate recovery codes." });
     } finally {
       client.release();
@@ -3071,7 +3071,7 @@ app.get(
         status: getPasskeyStatus()
       });
     } catch (error) {
-      console.error("UNBOUND AI PASSKEY LIST ERROR:", error);
+      console.error("Unbound Intelligence PASSKEY LIST ERROR:", error);
       return res.status(500).json({ error: "Could not load passkeys." });
     }
   }
@@ -3116,7 +3116,7 @@ app.post(
       });
       return res.json({ options });
     } catch (error) {
-      console.error("UNBOUND AI PASSKEY REGISTRATION OPTIONS ERROR:", error);
+      console.error("Unbound Intelligence PASSKEY REGISTRATION OPTIONS ERROR:", error);
       return res.status(500).json({ error: "Could not start passkey registration." });
     }
   }
@@ -3183,7 +3183,7 @@ app.post(
       if (error.code === "23505") {
         return res.status(409).json({ error: "That passkey is already registered." });
       }
-      console.error("UNBOUND AI PASSKEY REGISTRATION VERIFY ERROR:", error);
+      console.error("Unbound Intelligence PASSKEY REGISTRATION VERIFY ERROR:", error);
       return res.status(error.statusCode || 400).json({
         error: error.message || "Passkey registration failed."
       });
@@ -3245,7 +3245,7 @@ app.delete(
         client.release();
       }
     } catch (error) {
-      console.error("UNBOUND AI PASSKEY REMOVE ERROR:", error);
+      console.error("Unbound Intelligence PASSKEY REMOVE ERROR:", error);
       return res.status(500).json({ error: "Could not remove that passkey." });
     }
   }
@@ -3260,7 +3260,7 @@ app.get(
       const access = await buildAccountAccess(req.user);
       return res.json({ user: publicUser(req.user), access });
     } catch (error) {
-      console.error("UNBOUND AI ACCOUNT ACCESS ERROR:", error);
+      console.error("Unbound Intelligence ACCOUNT ACCESS ERROR:", error);
       return res.status(500).json({ error: "Could not load account access." });
     }
   }
@@ -3331,7 +3331,7 @@ app.post(
           gateway: getBillingGatewayStatus()
         });
       }
-      console.error("UNBOUND AI BILLING CHECKOUT ERROR:", error);
+      console.error("Unbound Intelligence BILLING CHECKOUT ERROR:", error);
       return res.status(500).json({ error: "Could not start subscription checkout." });
     }
   }
@@ -3393,7 +3393,7 @@ app.post(
           gateway: getBillingGatewayStatus()
         });
       }
-      console.error("UNBOUND AI BILLING PORTAL ERROR:", error);
+      console.error("Unbound Intelligence BILLING PORTAL ERROR:", error);
       return res.status(500).json({ error: "Could not open subscription management." });
     }
   }
@@ -3410,7 +3410,7 @@ app.get(
         ageVerification: await buildAgeVerificationState(req.user.id)
       });
     } catch (error) {
-      console.error("UNBOUND AI ACCOUNT AGE VERIFICATION ERROR:", error);
+      console.error("Unbound Intelligence ACCOUNT AGE VERIFICATION ERROR:", error);
       return res.status(500).json({ error: "Could not load age-verification status." });
     }
   }
@@ -3495,7 +3495,7 @@ app.post(
         });
       }
 
-      console.error("UNBOUND AI AGE VERIFICATION START ERROR:", error);
+      console.error("Unbound Intelligence AGE VERIFICATION START ERROR:", error);
       return res.status(500).json({
         error: "Could not start hard age verification."
       });
@@ -3543,7 +3543,7 @@ app.get(
         currentSessionExpiresAt: sessionResult.rows[0]?.current_expires_at || null
       });
     } catch (error) {
-      console.error("UNBOUND AI ACCOUNT SECURITY STATUS ERROR:", error);
+      console.error("Unbound Intelligence ACCOUNT SECURITY STATUS ERROR:", error);
       return res.status(500).json({ error: "Could not load account security status." });
     }
   }
@@ -3657,9 +3657,9 @@ app.post(
       try {
         await client.query("ROLLBACK");
       } catch (rollbackError) {
-        console.error("UNBOUND AI PASSWORD CHANGE ROLLBACK ERROR:", rollbackError);
+        console.error("Unbound Intelligence PASSWORD CHANGE ROLLBACK ERROR:", rollbackError);
       }
-      console.error("UNBOUND AI PASSWORD CHANGE ERROR:", error);
+      console.error("Unbound Intelligence PASSWORD CHANGE ERROR:", error);
       return res.status(500).json({ error: "Could not change the password." });
     } finally {
       client.release();
@@ -3746,9 +3746,9 @@ app.post(
       try {
         await client.query("ROLLBACK");
       } catch (rollbackError) {
-        console.error("UNBOUND AI SESSION REVOCATION ROLLBACK ERROR:", rollbackError);
+        console.error("Unbound Intelligence SESSION REVOCATION ROLLBACK ERROR:", rollbackError);
       }
-      console.error("UNBOUND AI SESSION REVOCATION ERROR:", error);
+      console.error("Unbound Intelligence SESSION REVOCATION ERROR:", error);
       return res.status(500).json({ error: "Could not revoke other sessions." });
     } finally {
       client.release();
@@ -3800,7 +3800,7 @@ app.get(
         unread: Number(unreadResult.rows[0]?.unread || 0)
       });
     } catch (error) {
-      console.error("UNBOUND AI SECURITY ALERT LIST ERROR:", error);
+      console.error("Unbound Intelligence SECURITY ALERT LIST ERROR:", error);
       return res.status(500).json({ error: "Could not load security alerts." });
     }
   }
@@ -3833,7 +3833,7 @@ app.post(
         acknowledgedAt: result.rows[0].acknowledged_at
       });
     } catch (error) {
-      console.error("UNBOUND AI SECURITY ALERT ACK ERROR:", error);
+      console.error("Unbound Intelligence SECURITY ALERT ACK ERROR:", error);
       return res.status(500).json({ error: "Could not acknowledge that security alert." });
     }
   }
@@ -3858,7 +3858,7 @@ app.post(
         acknowledged: Number(result.rowCount || 0)
       });
     } catch (error) {
-      console.error("UNBOUND AI SECURITY ALERT ACK ALL ERROR:", error);
+      console.error("Unbound Intelligence SECURITY ALERT ACK ALL ERROR:", error);
       return res.status(500).json({ error: "Could not acknowledge security alerts." });
     }
   }
@@ -3890,7 +3890,7 @@ app.get(
 
       return res.json({ events: result.rows.map(publicSecurityEvent) });
     } catch (error) {
-      console.error("UNBOUND AI SECURITY EVENT HISTORY ERROR:", error);
+      console.error("Unbound Intelligence SECURITY EVENT HISTORY ERROR:", error);
       return res.status(500).json({ error: "Could not load security activity." });
     }
   }
@@ -3935,7 +3935,7 @@ app.get(
         }))
       });
     } catch (error) {
-      console.error("UNBOUND AI DEVICE LIST ERROR:", error);
+      console.error("Unbound Intelligence DEVICE LIST ERROR:", error);
       return res.status(500).json({ error: "Could not load registered devices." });
     }
   }
@@ -4034,7 +4034,7 @@ app.post(
       });
     } catch (error) {
       try { await client.query("ROLLBACK"); } catch (_) {}
-      console.error("UNBOUND AI DEVICE REVOKE ERROR:", error);
+      console.error("Unbound Intelligence DEVICE REVOKE ERROR:", error);
       return res.status(500).json({ error: "Could not revoke that device." });
     } finally {
       client.release();
@@ -4087,7 +4087,7 @@ app.post(
       });
     } catch (error) {
       try { await client.query("ROLLBACK"); } catch (_) {}
-      console.error("UNBOUND AI LOGOUT ALL DEVICES ERROR:", error);
+      console.error("Unbound Intelligence LOGOUT ALL DEVICES ERROR:", error);
       return res.status(500).json({ error: "Could not log out all devices." });
     } finally {
       client.release();
@@ -4178,7 +4178,7 @@ app.delete(
         await client.query("ROLLBACK");
         return res.status(409).json({
           error:
-            "Cancel the external subscription and wait until it reaches canceled status before deleting this UNBOUND AI account.",
+            "Cancel the external subscription and wait until it reaches canceled status before deleting this Unbound Intelligence account.",
           deletionBlocked: deletionBlock
         });
       }
@@ -4241,10 +4241,10 @@ app.delete(
       try {
         await client.query("ROLLBACK");
       } catch (rollbackError) {
-        console.error("UNBOUND AI ACCOUNT DELETE ROLLBACK ERROR:", rollbackError);
+        console.error("Unbound Intelligence ACCOUNT DELETE ROLLBACK ERROR:", rollbackError);
       }
 
-      console.error("UNBOUND AI ACCOUNT DELETE ERROR:", error);
+      console.error("Unbound Intelligence ACCOUNT DELETE ERROR:", error);
       return res.status(500).json({
         error: "Could not delete the account. No partial deletion was accepted."
       });
@@ -4292,7 +4292,7 @@ app.get(
         styles: listAiStyles()
       });
     } catch (error) {
-      console.error("UNBOUND AI AI PREFERENCE LOAD ERROR:", error);
+      console.error("Unbound Intelligence AI PREFERENCE LOAD ERROR:", error);
       return res.status(500).json({ error: "Could not load AI style preferences." });
     }
   }
@@ -4308,7 +4308,7 @@ app.post(
       const normalized = normalizeAiStyle(requested);
       if (!requested || requested !== normalized) {
         return res.status(400).json({
-          error: "Choose a supported UNBOUND AI style.",
+          error: "Choose a supported Unbound Intelligence style.",
           styles: listAiStyles()
         });
       }
@@ -4328,7 +4328,7 @@ app.post(
         styles: listAiStyles()
       });
     } catch (error) {
-      console.error("UNBOUND AI AI PREFERENCE SAVE ERROR:", error);
+      console.error("Unbound Intelligence AI PREFERENCE SAVE ERROR:", error);
       return res.status(500).json({ error: "Could not save AI style preferences." });
     }
   }
@@ -4556,8 +4556,8 @@ app.get(
       );
       return res.send(JSON.stringify(exportPayload, null, 2));
     } catch (error) {
-      console.error("UNBOUND AI DATA EXPORT ERROR:", error);
-      return res.status(500).json({ error: "Could not build your UNBOUND AI data export." });
+      console.error("Unbound Intelligence DATA EXPORT ERROR:", error);
+      return res.status(500).json({ error: "Could not build your Unbound Intelligence data export." });
     }
   }
 );
@@ -4582,7 +4582,7 @@ app.get(
 
       return res.json(buildLegalConsentStatus({ acceptedRows: result.rows }));
     } catch (error) {
-      console.error("UNBOUND AI LEGAL STATUS ERROR:", error);
+      console.error("Unbound Intelligence LEGAL STATUS ERROR:", error);
       return res.status(500).json({ error: "Could not load legal acceptance status." });
     }
   }
@@ -4649,7 +4649,7 @@ app.post(
 
       return res.json(buildLegalConsentStatus({ acceptedRows: result.rows }));
     } catch (error) {
-      console.error("UNBOUND AI LEGAL ACCEPT ERROR:", error);
+      console.error("Unbound Intelligence LEGAL ACCEPT ERROR:", error);
       return res.status(500).json({ error: "Could not record legal acceptance." });
     }
   }
@@ -5019,7 +5019,7 @@ app.get(
         conversations: result.rows.map(publicConversation)
       });
     } catch (error) {
-      console.error("UNBOUND AI CONVERSATION LIST ERROR:", error);
+      console.error("Unbound Intelligence CONVERSATION LIST ERROR:", error);
       return res.status(500).json({ error: "Could not load conversation history." });
     }
   }
@@ -5067,7 +5067,7 @@ app.get(
         messages
       });
     } catch (error) {
-      console.error("UNBOUND AI CONVERSATION LOAD ERROR:", error);
+      console.error("Unbound Intelligence CONVERSATION LOAD ERROR:", error);
       return res.status(500).json({ error: "Could not load that conversation." });
     }
   }
@@ -5096,7 +5096,7 @@ app.post(
         })
       });
     } catch (error) {
-      console.error("UNBOUND AI CONVERSATION CREATE ERROR:", error);
+      console.error("Unbound Intelligence CONVERSATION CREATE ERROR:", error);
       return res.status(500).json({ error: "Could not start a new conversation." });
     }
   }
@@ -5169,7 +5169,7 @@ app.post(
       });
     } catch (error) {
       await client.query("ROLLBACK");
-      console.error("UNBOUND AI CONVERSATION IMPORT ERROR:", error);
+      console.error("Unbound Intelligence CONVERSATION IMPORT ERROR:", error);
       return res.status(500).json({ error: "Could not import the existing conversation." });
     } finally {
       client.release();
@@ -5202,7 +5202,7 @@ app.delete(
 
       return res.json({ ok: true, id: conversationId });
     } catch (error) {
-      console.error("UNBOUND AI CONVERSATION DELETE ERROR:", error);
+      console.error("Unbound Intelligence CONVERSATION DELETE ERROR:", error);
       return res.status(500).json({ error: "Could not delete that conversation." });
     }
   }
@@ -5270,7 +5270,7 @@ app.post(
           code: error.code
         });
       }
-      console.error("UNBOUND AI BILLING WEBHOOK VERIFY ERROR:", error);
+      console.error("Unbound Intelligence BILLING WEBHOOK VERIFY ERROR:", error);
       return res.status(500).json({ error: "Could not process billing webhook." });
     }
 
@@ -5464,7 +5464,7 @@ app.post(
       });
     } catch (error) {
       try { await client.query("ROLLBACK"); } catch (_) {}
-      console.error("UNBOUND AI BILLING WEBHOOK DATABASE ERROR:", error);
+      console.error("Unbound Intelligence BILLING WEBHOOK DATABASE ERROR:", error);
       return res.status(500).json({ error: "Could not persist billing webhook." });
     } finally {
       client.release();
@@ -5493,7 +5493,7 @@ app.post(
           code: error.code
         });
       }
-      console.error("UNBOUND AI AGE VERIFICATION WEBHOOK VERIFY ERROR:", error);
+      console.error("Unbound Intelligence AGE VERIFICATION WEBHOOK VERIFY ERROR:", error);
       return res.status(500).json({ error: "Could not process age-verification webhook." });
     }
 
@@ -5624,7 +5624,7 @@ app.post(
       });
     } catch (error) {
       try { await client.query("ROLLBACK"); } catch (_) {}
-      console.error("UNBOUND AI AGE VERIFICATION WEBHOOK DATABASE ERROR:", error);
+      console.error("Unbound Intelligence AGE VERIFICATION WEBHOOK DATABASE ERROR:", error);
       return res.status(500).json({ error: "Could not persist age-verification webhook." });
     } finally {
       client.release();
@@ -5681,7 +5681,7 @@ app.get("/api/advertising/catalog", requireDatabase, async (req, res) => {
       }))
     });
   } catch (error) {
-    console.error("UNBOUND AI ADVERTISING CATALOG ERROR:", error);
+    console.error("Unbound Intelligence ADVERTISING CATALOG ERROR:", error);
     return res.status(500).json({ error: "Could not load advertising." });
   }
 });
@@ -5757,7 +5757,7 @@ app.post("/api/advertising/orders", requireDatabase, registerRateLimit, async (r
         [orderId]
       ).catch(() => {});
     }
-    console.error("UNBOUND AI ADVERTISING CHECKOUT ERROR:", error);
+    console.error("Unbound Intelligence ADVERTISING CHECKOUT ERROR:", error);
     return res.status(error?.statusCode || 500).json({
       error: error?.publicMessage || "Could not start advertising checkout."
     });
@@ -5776,7 +5776,7 @@ app.post(ADVERTISING_WEBHOOK_PATH, requireDatabase, async (req, res) => {
       requestId: req.requestId
     });
   } catch (error) {
-    console.error("UNBOUND AI ADVERTISING WEBHOOK ERROR:", error?.message || error);
+    console.error("Unbound Intelligence ADVERTISING WEBHOOK ERROR:", error?.message || error);
     return res.status(error?.statusCode || 400).json({
       error: error?.publicMessage || "Advertising payment webhook rejected."
     });
@@ -5858,7 +5858,7 @@ app.post(ADVERTISING_WEBHOOK_PATH, requireDatabase, async (req, res) => {
     return res.json({ ok: true });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
-    console.error("UNBOUND AI ADVERTISING WEBHOOK DATABASE ERROR:", error);
+    console.error("Unbound Intelligence ADVERTISING WEBHOOK DATABASE ERROR:", error);
     return res.status(500).json({ error: "Could not process advertising payment event." });
   } finally {
     client.release();
@@ -5910,7 +5910,7 @@ app.get("/api/admin/advertising/orders", requireDatabase, requireAdmin, async (r
       }))
     });
   } catch (error) {
-    console.error("UNBOUND AI ADVERTISING ADMIN LIST ERROR:", error);
+    console.error("Unbound Intelligence ADVERTISING ADMIN LIST ERROR:", error);
     return res.status(500).json({ error: "Could not load advertiser orders." });
   }
 });
@@ -5973,7 +5973,7 @@ app.post("/api/admin/advertising/orders/:id/review", requireDatabase, requireAdm
     return res.json({ ok: true, reviewStatus: action === "approve" ? "approved" : "rejected" });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
-    console.error("UNBOUND AI ADVERTISING REVIEW ERROR:", error);
+    console.error("Unbound Intelligence ADVERTISING REVIEW ERROR:", error);
     return res.status(500).json({ error: "Could not review advertiser order." });
   } finally {
     client.release();
@@ -6129,7 +6129,7 @@ app.get(
       }
       return res.json(payload);
     } catch (error) {
-      console.error("UNBOUND AI ADMIN ACCESS DETAIL ERROR:", error);
+      console.error("Unbound Intelligence ADMIN ACCESS DETAIL ERROR:", error);
       return res.status(500).json({ error: "Could not load user access details." });
     }
   }
@@ -6241,7 +6241,7 @@ app.put(
       return res.json(payload);
     } catch (error) {
       try { await client.query("ROLLBACK"); } catch (_) {}
-      console.error("UNBOUND AI ADMIN ENTITLEMENT SET ERROR:", error);
+      console.error("Unbound Intelligence ADMIN ENTITLEMENT SET ERROR:", error);
       return res.status(500).json({ error: "Could not save capability override." });
     } finally {
       client.release();
@@ -6305,7 +6305,7 @@ app.delete(
       });
     } catch (error) {
       try { await client.query("ROLLBACK"); } catch (_) {}
-      console.error("UNBOUND AI ADMIN ENTITLEMENT CLEAR ERROR:", error);
+      console.error("Unbound Intelligence ADMIN ENTITLEMENT CLEAR ERROR:", error);
       return res.status(500).json({ error: "Could not clear capability override." });
     } finally {
       client.release();
@@ -6368,7 +6368,7 @@ app.get(
         }))
       });
     } catch (error) {
-      console.error("UNBOUND AI ADMIN RATE LIMIT SUMMARY ERROR:", error);
+      console.error("Unbound Intelligence ADMIN RATE LIMIT SUMMARY ERROR:", error);
       return res.status(500).json({ error: "Could not load abuse-protection status." });
     }
   }
@@ -6431,7 +6431,7 @@ app.get(
         }))
       });
     } catch (error) {
-      console.error("UNBOUND AI ADMIN SECURITY SUMMARY ERROR:", error);
+      console.error("Unbound Intelligence ADMIN SECURITY SUMMARY ERROR:", error);
       return res.status(500).json({ error: "Could not load security operations summary." });
     }
   }
@@ -6497,7 +6497,7 @@ app.get(
         }))
       });
     } catch (error) {
-      console.error("UNBOUND AI ADMIN AGE VERIFICATION SUMMARY ERROR:", error);
+      console.error("Unbound Intelligence ADMIN AGE VERIFICATION SUMMARY ERROR:", error);
       return res.status(500).json({ error: "Could not load age-verification status." });
     }
   }
@@ -6559,7 +6559,7 @@ app.get(
         }))
       });
     } catch (error) {
-      console.error("UNBOUND AI ADMIN BILLING SUMMARY ERROR:", error);
+      console.error("Unbound Intelligence ADMIN BILLING SUMMARY ERROR:", error);
       return res.status(500).json({ error: "Could not load billing foundation status." });
     }
   }
@@ -6651,7 +6651,7 @@ app.get(
         users
       });
     } catch (error) {
-      console.error("UNBOUND AI ADMIN OVERVIEW ERROR:", error);
+      console.error("Unbound Intelligence ADMIN OVERVIEW ERROR:", error);
       return res.status(500).json({
         error: "Could not load the admin dashboard."
       });
@@ -6701,7 +6701,7 @@ app.get(
         }))
       });
     } catch (error) {
-      console.error("UNBOUND AI ADMIN AUDIT ERROR:", error);
+      console.error("Unbound Intelligence ADMIN AUDIT ERROR:", error);
       return res.status(500).json({
         error: "Could not load the administrator audit log."
       });
@@ -6802,7 +6802,7 @@ app.get(
         }))
       });
     } catch (error) {
-      console.error("UNBOUND AI USAGE SUMMARY ERROR:", error);
+      console.error("Unbound Intelligence USAGE SUMMARY ERROR:", error);
       return res.status(500).json({
         error: "Could not load usage and cost totals."
       });
@@ -6914,7 +6914,7 @@ app.patch(
         client.release();
       }
     } catch (error) {
-      console.error("UNBOUND AI ADMIN PLAN ERROR:", error);
+      console.error("Unbound Intelligence ADMIN PLAN ERROR:", error);
       return res.status(500).json({
         error: "Could not update that user's plan."
       });
@@ -6932,7 +6932,7 @@ app.post(
 
       if (!isValidEmail(email)) {
         return res.status(400).json({
-          error: "Enter the email address of an existing UNBOUND AI account."
+          error: "Enter the email address of an existing Unbound Intelligence account."
         });
       }
 
@@ -6957,7 +6957,7 @@ app.post(
       if (!user) {
         return res.status(404).json({
           error:
-            "That email does not have an UNBOUND AI account yet. Have them create an account first."
+            "That email does not have an Unbound Intelligence account yet. Have them create an account first."
         });
       }
 
@@ -7071,7 +7071,7 @@ app.post(
         });
       }
 
-      console.error("UNBOUND AI ADMIN GIFT ERROR:", error);
+      console.error("Unbound Intelligence ADMIN GIFT ERROR:", error);
       return res.status(500).json({
         error: "Could not grant complimentary TOP-tier access."
       });
@@ -7156,7 +7156,7 @@ app.delete(
         client.release();
       }
     } catch (error) {
-      console.error("UNBOUND AI ADMIN REVOKE ERROR:", error);
+      console.error("Unbound Intelligence ADMIN REVOKE ERROR:", error);
       return res.status(500).json({
         error: "Could not revoke complimentary TOP-tier access."
       });
@@ -7357,7 +7357,7 @@ app.post("/api/chat", chatRateLimit, researchRateLimit, async (req, res) => {
           providerResponseId: aiResponse.responseId
         });
       } catch (usageError) {
-        console.error("UNBOUND AI USAGE METER ERROR:", usageError);
+        console.error("Unbound Intelligence USAGE METER ERROR:", usageError);
       }
     }
 
@@ -7389,11 +7389,11 @@ app.post("/api/chat", chatRateLimit, researchRateLimit, async (req, res) => {
   } catch (error) {
     if (handleCancelledAiResponse(res, error)) return;
     if (res.destroyed) return;
-    console.error("UNBOUND AI ERROR:", error);
+    console.error("Unbound Intelligence ERROR:", error);
     if (res.writableEnded) return;
 
     res.status(error.statusCode || 500).json({
-      error: error.message || "UNBOUND AI could not get a response."
+      error: error.message || "Unbound Intelligence could not get a response."
     });
   }
 });
@@ -7531,7 +7531,7 @@ app.post("/api/chat/stream", chatRateLimit, async (req, res) => {
           providerResponseId: aiResponse.responseId
         });
       } catch (usageError) {
-        console.error("UNBOUND AI STREAM USAGE METER ERROR:", usageError);
+        console.error("Unbound Intelligence STREAM USAGE METER ERROR:", usageError);
       }
     }
 
@@ -7548,7 +7548,7 @@ app.post("/api/chat/stream", chatRateLimit, async (req, res) => {
   } catch (error) {
     if (handleCancelledAiResponse(res, error, { streaming: true })) return;
     if (res.destroyed) return;
-    console.error("UNBOUND AI STREAM ERROR:", error);
+    console.error("Unbound Intelligence STREAM ERROR:", error);
     if (res.writableEnded) return;
 
     if (res.headersSent) {
@@ -7556,7 +7556,7 @@ app.post("/api/chat/stream", chatRateLimit, async (req, res) => {
         res.write(
           JSON.stringify({
             type: "error",
-            error: error.message || "UNBOUND AI could not get a response."
+            error: error.message || "Unbound Intelligence could not get a response."
           }) + "\n"
         );
         res.end();
@@ -7565,7 +7565,7 @@ app.post("/api/chat/stream", chatRateLimit, async (req, res) => {
     }
 
     res.status(error.statusCode || 500).json({
-      error: error.message || "UNBOUND AI could not get a response."
+      error: error.message || "Unbound Intelligence could not get a response."
     });
   }
 });
@@ -7576,7 +7576,7 @@ app.get("/", (req, res) => {
 });
 
 const server = app.listen(PORT, "0.0.0.0", () => {
-  console.log(`UNBOUND AI running on port ${PORT}`);
+  console.log(`Unbound Intelligence running on port ${PORT}`);
 });
 
 let shutdownTimer = null;
@@ -7591,22 +7591,22 @@ async function shutdownGracefully(signal) {
     databaseRetryTimer = null;
   }
 
-  console.log(`UNBOUND AI received ${signal}; beginning graceful shutdown.`);
+  console.log(`Unbound Intelligence received ${signal}; beginning graceful shutdown.`);
 
   const drainedAi = abortAllRequestCancellations(shutdownAbortReason(signal));
   console.log(
-    `UNBOUND AI graceful shutdown cancelled ${drainedAi.abortedCount} active AI request(s); ${drainedAi.activeAfterAbort} remain registered.`
+    `Unbound Intelligence graceful shutdown cancelled ${drainedAi.abortedCount} active AI request(s); ${drainedAi.activeAfterAbort} remain registered.`
   );
 
   shutdownTimer = setTimeout(() => {
-    console.error("UNBOUND AI graceful shutdown timed out; forcing exit.");
+    console.error("Unbound Intelligence graceful shutdown timed out; forcing exit.");
     process.exit(1);
   }, 10000);
   shutdownTimer.unref?.();
 
   server.close(async (serverError) => {
     if (serverError) {
-      console.error("UNBOUND AI HTTP SERVER CLOSE ERROR:", serverError);
+      console.error("Unbound Intelligence HTTP SERVER CLOSE ERROR:", serverError);
     }
 
     const activePool = pool;

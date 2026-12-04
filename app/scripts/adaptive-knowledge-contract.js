@@ -131,7 +131,7 @@ function main() {
   assert.ok(page.includes("/api/knowledge/preferences"));
   assert.ok(page.includes("/api/knowledge/feedback"));
 
-  console.log("UNBOUND AI Adaptive Knowledge Engine v0.98 contract checks passed.");
+  console.log("Unbound Intelligence Adaptive Knowledge Engine v0.98 contract checks passed.");
 }
 
 main();

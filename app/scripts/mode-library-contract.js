@@ -93,7 +93,7 @@ function main() {
   }
   assert.ok(modePageScripts >= 1);
 
-  console.log("UNBOUND AI 100-mode library contract checks passed.");
+  console.log("Unbound Intelligence 100-mode library contract checks passed.");
 }
 
 main();

@@ -240,7 +240,7 @@ function createCommandCenterRouter({
         }
       });
     } catch (error) {
-      console.error("UNBOUND AI COMMAND CENTER OVERVIEW ERROR:", error);
+      console.error("Unbound Intelligence COMMAND CENTER OVERVIEW ERROR:", error);
       return res.status(500).json({ error: "Could not load Command Center data." });
     }
   });

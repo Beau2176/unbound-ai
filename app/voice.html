@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UNBOUND AI Voice</title>
+  <title>Unbound Intelligence Voice</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -84,14 +84,14 @@
     <div class="fallback">
       <label for="textInput">Text fallback</label>
       <div class="fallback-row">
-        <input id="textInput" maxlength="12000" placeholder="Type something for UNBOUND AI…" />
+        <input id="textInput" maxlength="12000" placeholder="Type something for Unbound Intelligence…" />
         <button id="sendButton" type="button" disabled>SEND</button>
       </div>
     </div>
 
     <audio id="voiceAudio" preload="none"></audio>
     <div class="note">
-      UNBOUND AI uses your Boyd Voice V3 clone for spoken answers. The HeyGen API key stays on the server. Raw microphone audio is not stored by UNBOUND AI; supported browsers perform speech recognition for your spoken input.
+      Unbound Intelligence uses your Boyd Voice V3 clone for spoken answers. The HeyGen API key stays on the server. Raw microphone audio is not stored by Unbound Intelligence; supported browsers perform speech recognition for your spoken input.
     </div>
   </main>
 
@@ -176,7 +176,7 @@
       stopRecognition();
       pulse.classList.remove("live");
       setTranscript("You", clean);
-      setStatus("UNBOUND AI is thinking…");
+      setStatus("Unbound Intelligence is thinking…");
 
       try {
         const response = await fetch("/api/chat", {
@@ -190,11 +190,11 @@
           })
         });
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.error || "UNBOUND AI could not answer.");
+        if (!response.ok) throw new Error(payload.error || "Unbound Intelligence could not answer.");
 
         conversationId = payload.conversationId || conversationId;
         const reply = String(payload.reply || "").trim();
-        setTranscript("UNBOUND AI", reply);
+        setTranscript("Unbound Intelligence", reply);
         setStatus("Speaking with Boyd Voice V3…");
         await speakReply(reply);
         setStatus(active ? "Listening…" : "Ready.");

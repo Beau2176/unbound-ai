@@ -19,7 +19,7 @@ function replaceExactlyOnce(source, marker, replacement, label) {
 function integrateAdvertisingAnalyticsServerSource(serverSource) {
   let source = String(serverSource || "");
   if (!source.trim()) {
-    const error = new Error("UNBOUND AI server source is empty.");
+    const error = new Error("Unbound Intelligence server source is empty.");
     error.code = "ADVERTISING_ANALYTICS_SERVER_INTEGRATION_SOURCE_EMPTY";
     throw error;
   }
@@ -58,7 +58,7 @@ function integrateAdvertisingAnalyticsServerSource(serverSource) {
   );
 
   const catalogReturnMarker = `       ORDER BY featured DESC, starts_at DESC\n       LIMIT 100\`\n    );\n\n    return res.json({`;
-  const catalogReturnReplacement = `       ORDER BY featured DESC, starts_at DESC\n       LIMIT 100\`\n    );\n\n    await recordAdvertisingImpressions(\n      pool,\n      result.rows.map((row) => row.id)\n    ).catch((error) => {\n      console.warn("UNBOUND AI ADVERTISING IMPRESSION METRICS WARNING:", error?.message || error);\n    });\n\n    return res.json({`;
+  const catalogReturnReplacement = `       ORDER BY featured DESC, starts_at DESC\n       LIMIT 100\`\n    );\n\n    await recordAdvertisingImpressions(\n      pool,\n      result.rows.map((row) => row.id)\n    ).catch((error) => {\n      console.warn("Unbound Intelligence ADVERTISING IMPRESSION METRICS WARNING:", error?.message || error);\n    });\n\n    return res.json({`;
   source = replaceExactlyOnce(
     source,
     catalogReturnMarker,
@@ -76,7 +76,7 @@ function integrateAdvertisingAnalyticsServerSource(serverSource) {
   );
 
   const ordersRouteMarker = `});\n\napp.post("/api/advertising/orders", requireDatabase, registerRateLimit, async (req, res) => {`;
-  const clickRoute = `});\n\napp.get("/api/advertising/click/:id", requireDatabase, async (req, res) => {\n  const orderId = Number.parseInt(String(req.params.id || ""), 10);\n  if (!Number.isSafeInteger(orderId) || orderId <= 0) {\n    return res.status(404).send("Advertiser placement not found.");\n  }\n\n  try {\n    const targetResult = await pool.query(\n      \`SELECT website_url\n       FROM advertising_orders\n       WHERE id = $1\n         AND payment_status = 'paid'\n         AND review_status = 'approved'\n         AND starts_at IS NOT NULL\n         AND ends_at IS NOT NULL\n         AND starts_at <= NOW()\n         AND ends_at > NOW()\n       LIMIT 1\`,\n      [orderId]\n    );\n    const targetUrl = targetResult.rows[0]?.website_url;\n    if (!targetUrl) return res.status(404).send("Advertiser placement not found.");\n\n    let parsed;\n    try {\n      parsed = new URL(targetUrl);\n    } catch (_) {\n      return res.status(404).send("Advertiser placement not found.");\n    }\n    if (parsed.protocol !== "https:") {\n      return res.status(404).send("Advertiser placement not found.");\n    }\n\n    await recordAdvertisingClick(pool, orderId).catch((error) => {\n      console.warn("UNBOUND AI ADVERTISING CLICK METRICS WARNING:", error?.message || error);\n    });\n    res.setHeader("Cache-Control", "no-store");\n    return res.redirect(302, parsed.toString());\n  } catch (error) {\n    console.error("UNBOUND AI ADVERTISING CLICK REDIRECT ERROR:", error);\n    return res.status(500).send("Could not open advertiser placement.");\n  }\n});\n\napp.post("/api/advertising/orders", requireDatabase, registerRateLimit, async (req, res) => {`;
+  const clickRoute = `});\n\napp.get("/api/advertising/click/:id", requireDatabase, async (req, res) => {\n  const orderId = Number.parseInt(String(req.params.id || ""), 10);\n  if (!Number.isSafeInteger(orderId) || orderId <= 0) {\n    return res.status(404).send("Advertiser placement not found.");\n  }\n\n  try {\n    const targetResult = await pool.query(\n      \`SELECT website_url\n       FROM advertising_orders\n       WHERE id = $1\n         AND payment_status = 'paid'\n         AND review_status = 'approved'\n         AND starts_at IS NOT NULL\n         AND ends_at IS NOT NULL\n         AND starts_at <= NOW()\n         AND ends_at > NOW()\n       LIMIT 1\`,\n      [orderId]\n    );\n    const targetUrl = targetResult.rows[0]?.website_url;\n    if (!targetUrl) return res.status(404).send("Advertiser placement not found.");\n\n    let parsed;\n    try {\n      parsed = new URL(targetUrl);\n    } catch (_) {\n      return res.status(404).send("Advertiser placement not found.");\n    }\n    if (parsed.protocol !== "https:") {\n      return res.status(404).send("Advertiser placement not found.");\n    }\n\n    await recordAdvertisingClick(pool, orderId).catch((error) => {\n      console.warn("Unbound Intelligence ADVERTISING CLICK METRICS WARNING:", error?.message || error);\n    });\n    res.setHeader("Cache-Control", "no-store");\n    return res.redirect(302, parsed.toString());\n  } catch (error) {\n    console.error("Unbound Intelligence ADVERTISING CLICK REDIRECT ERROR:", error);\n    return res.status(500).send("Could not open advertiser placement.");\n  }\n});\n\napp.post("/api/advertising/orders", requireDatabase, registerRateLimit, async (req, res) => {`;
   source = replaceExactlyOnce(
     source,
     ordersRouteMarker,
@@ -85,7 +85,7 @@ function integrateAdvertisingAnalyticsServerSource(serverSource) {
   );
 
   const adminOrdersMarker = `app.get("/api/admin/advertising/orders", requireDatabase, requireAdmin, async (req, res) => {`;
-  const adminMetricsRoute = `app.get("/api/admin/advertising/metrics", requireDatabase, requireAdmin, async (req, res) => {\n  try {\n    const metrics = await loadAdvertisingMetrics(pool, { days: req.query.days });\n    return res.json(metrics);\n  } catch (error) {\n    console.error("UNBOUND AI ADVERTISING ADMIN METRICS ERROR:", error);\n    return res.status(500).json({ error: "Could not load advertising metrics." });\n  }\n});\n\n${adminOrdersMarker}`;
+  const adminMetricsRoute = `app.get("/api/admin/advertising/metrics", requireDatabase, requireAdmin, async (req, res) => {\n  try {\n    const metrics = await loadAdvertisingMetrics(pool, { days: req.query.days });\n    return res.json(metrics);\n  } catch (error) {\n    console.error("Unbound Intelligence ADVERTISING ADMIN METRICS ERROR:", error);\n    return res.status(500).json({ error: "Could not load advertising metrics." });\n  }\n});\n\n${adminOrdersMarker}`;
   source = replaceExactlyOnce(
     source,
     adminOrdersMarker,

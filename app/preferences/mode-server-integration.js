@@ -19,7 +19,7 @@ function replaceExactlyOnce(source, marker, replacement, label) {
 function integrateModeLibraryServerSource(serverSource) {
   let source = String(serverSource || "");
   if (!source.trim()) {
-    const error = new Error("UNBOUND AI server source is empty.");
+    const error = new Error("Unbound Intelligence server source is empty.");
     error.code = "MODE_LIBRARY_SERVER_INTEGRATION_SOURCE_EMPTY";
     throw error;
   }
