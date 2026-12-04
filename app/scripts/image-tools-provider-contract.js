@@ -81,7 +81,7 @@ async function main() {
   assert.strictEqual(edited.imageBase64, "ZGVm");
   assert.strictEqual(edited.provider, "openai");
 
-  console.log("UNBOUND AI image-tools provider contract checks passed.");
+  console.log("Unbound Intelligence image-tools provider contract checks passed.");
 }
 
 main().catch((error) => {

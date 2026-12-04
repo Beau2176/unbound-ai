@@ -132,7 +132,7 @@ async function main() {
   }
   assert.ok(checked >= 1);
 
-  console.log("UNBOUND AI scheduled-task contract checks passed.");
+  console.log("Unbound Intelligence scheduled-task contract checks passed.");
 }
 
 main().catch((error) => {

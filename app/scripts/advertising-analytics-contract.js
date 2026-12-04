@@ -132,7 +132,7 @@ function testIntegrationContract() {
     "Click accounting must be attempted before the outbound redirect."
   );
   assert.ok(
-    integrated.includes("UNBOUND AI ADVERTISING CLICK METRICS WARNING"),
+    integrated.includes("Unbound Intelligence ADVERTISING CLICK METRICS WARNING"),
     "Click metrics failure must degrade without blocking the outbound link."
   );
   assert.ok(

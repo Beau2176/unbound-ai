@@ -128,7 +128,7 @@ async function verifyAccountPrivacy({ origin, client, userId, credentials, cooki
     const failed = await request("/api/account/export");
     assert.equal(failed.status, 500);
     assert.equal(failed.headers.get("content-disposition"), null);
-    assert.deepEqual(await failed.json(), { error: "Could not build your UNBOUND AI data export." });
+    assert.deepEqual(await failed.json(), { error: "Could not build your Unbound Intelligence data export." });
   } finally {
     await client.query("ALTER TABLE ci_hidden_user_memories RENAME TO user_memories");
   }

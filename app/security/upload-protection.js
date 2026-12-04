@@ -240,7 +240,7 @@ function assertUploadSafe(input) {
 
   throw uploadSecurityError(
     "UPLOAD_SECURITY_REJECTED",
-    messages[result.reason] || "The uploaded file was blocked by UNBOUND AI upload protection."
+    messages[result.reason] || "The uploaded file was blocked by Unbound Intelligence upload protection."
   );
 }
 

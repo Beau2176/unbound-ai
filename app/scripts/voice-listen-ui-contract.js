@@ -1,7 +1,7 @@
 const assert = require("assert");
 const { injectVoiceListenControl, VOICE_LISTEN_STYLE_ID, VOICE_LISTEN_SCRIPT_ID } = require("../ui/voice-listen");
 
-const sample = `<!doctype html><html><head><title>UNBOUND AI</title></head><body><form class="composer"><textarea></textarea><button class="send" type="submit">Search Now</button></form></body></html>`;
+const sample = `<!doctype html><html><head><title>Unbound Intelligence</title></head><body><form class="composer"><textarea></textarea><button class="send" type="submit">Search Now</button></form></body></html>`;
 const result = injectVoiceListenControl(sample);
 
 assert(result.includes(`id="${VOICE_LISTEN_STYLE_ID}"`), "voice/listen styles should be injected");
@@ -19,4 +19,4 @@ assert(!result.includes("utterance.lang="), "playback fallback must not force a 
 assert(!result.includes("/api/voice/speech"), "playback fallback must stay on-device instead of calling cloud/server TTS");
 assert.strictEqual(injectVoiceListenControl(result), result, "injection should be idempotent");
 
-console.log("UNBOUND AI Voice / Listen operating-system playback contract checks passed.");
+console.log("Unbound Intelligence Voice / Listen operating-system playback contract checks passed.");

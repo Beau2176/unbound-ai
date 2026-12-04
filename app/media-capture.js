@@ -55,7 +55,7 @@
     if (imageDataUrl) {
       const img = document.createElement("img");
       img.className = "unbound-media-result-image";
-      img.alt = role === "assistant" ? "UNBOUND AI image result" : "Captured photo";
+      img.alt = role === "assistant" ? "Unbound Intelligence image result" : "Captured photo";
       img.src = imageDataUrl;
       bubble.appendChild(img);
     }

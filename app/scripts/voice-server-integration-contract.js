@@ -80,7 +80,7 @@ function main() {
   }
   assert.ok(scriptCount >= 1, "Voice page must contain executable browser logic.");
 
-  console.log("UNBOUND AI voice server integration checks passed.");
+  console.log("Unbound Intelligence voice server integration checks passed.");
 }
 
 main();

@@ -657,12 +657,12 @@ function injectSimpleShell(html) {
   const bodyLast = source.lastIndexOf(bodyMarker);
 
   if (headFirst === -1 || headFirst !== headLast) {
-    const error = new Error("UNBOUND AI simple shell head marker is missing or ambiguous.");
+    const error = new Error("Unbound Intelligence simple shell head marker is missing or ambiguous.");
     error.code = "SIMPLE_SHELL_HEAD_MARKER_INVALID";
     throw error;
   }
   if (bodyFirst === -1 || bodyFirst !== bodyLast) {
-    const error = new Error("UNBOUND AI simple shell body marker is missing or ambiguous.");
+    const error = new Error("Unbound Intelligence simple shell body marker is missing or ambiguous.");
     error.code = "SIMPLE_SHELL_BODY_MARKER_INVALID";
     throw error;
   }

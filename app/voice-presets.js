@@ -435,7 +435,7 @@
     preview.addEventListener('pointerdown', (event) => {
       if (typeof event.button === 'number' && event.button !== 0) return;
       previewStartedOnPointerDown = true;
-      speakBrowser('This is UNBOUND AI using your selected device voice.');
+      speakBrowser('This is Unbound Intelligence using your selected device voice.');
     });
     preview.addEventListener('click', (event) => {
       event.preventDefault();
@@ -444,7 +444,7 @@
         previewStartedOnPointerDown = false;
         return;
       }
-      speakBrowser('This is UNBOUND AI using your selected device voice.');
+      speakBrowser('This is Unbound Intelligence using your selected device voice.');
     });
 
     autoReadAction.addEventListener('click', (event) => {

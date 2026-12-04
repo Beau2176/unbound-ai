@@ -96,7 +96,7 @@ function main() {
   );
   assert.ok(startSource.includes("runtimeModule._compile(integratedSource, serverPath)"));
 
-  console.log("UNBOUND AI image-understanding server integration checks passed.");
+  console.log("Unbound Intelligence image-understanding server integration checks passed.");
 }
 
 main();

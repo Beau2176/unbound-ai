@@ -121,7 +121,7 @@ function main() {
   }
   assert.ok(checked >= 1);
 
-  console.log("UNBOUND AI Command Center contract checks passed: Ultra entitlement with legacy TOP compatibility.");
+  console.log("Unbound Intelligence Command Center contract checks passed: Ultra entitlement with legacy TOP compatibility.");
 }
 
 main();

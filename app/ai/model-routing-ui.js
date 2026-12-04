@@ -17,7 +17,7 @@ function replaceExactlyOnce(source, marker, replacement, label) {
 function injectModelRoutingUi(indexHtml) {
   let source = String(indexHtml || "");
   if (!source.trim()) {
-    const error = new Error("UNBOUND AI index source is empty.");
+    const error = new Error("Unbound Intelligence index source is empty.");
     error.code = "MODEL_ROUTING_UI_SOURCE_EMPTY";
     throw error;
   }

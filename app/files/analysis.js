@@ -161,7 +161,7 @@ function normalizeFileAnalysisRequest(body, env = process.env) {
   } catch (error) {
     throw fileAnalysisError(
       "FILE_ANALYSIS_SECURITY_REJECTED",
-      error?.publicMessage || "That upload was blocked by UNBOUND AI upload protection."
+      error?.publicMessage || "That upload was blocked by Unbound Intelligence upload protection."
     );
   }
 

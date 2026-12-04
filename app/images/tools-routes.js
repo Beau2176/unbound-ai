@@ -81,7 +81,7 @@ async function recordImageUsage({
     });
   } catch (usageError) {
     console.error(
-      "UNBOUND AI IMAGE TOOL USAGE RECORD ERROR:",
+      "Unbound Intelligence IMAGE TOOL USAGE RECORD ERROR:",
       usageError?.code || usageError?.message || "unknown"
     );
   }
@@ -90,7 +90,7 @@ async function recordImageUsage({
 function logImageEditMalwareScan(result) {
   if (!result || result.state !== "unavailable") return;
   console.warn(
-    "UNBOUND AI IMAGE EDIT MALWARE SCAN DEGRADED:",
+    "Unbound Intelligence IMAGE EDIT MALWARE SCAN DEGRADED:",
     result.internalReason || "scanner-unavailable",
     result.sha256 ? `sha256=${result.sha256.slice(0, 16)}` : ""
   );
@@ -154,7 +154,7 @@ function createImageToolsRouter({ recordUsageEvent = null, assertUsageBudget = n
       const safe = safeImageToolError(error);
       if (safe.code === "IMAGE_TOOL_PROVIDER_FAILED") {
         console.error(
-          "UNBOUND AI IMAGE GENERATION PROVIDER ERROR:",
+          "Unbound Intelligence IMAGE GENERATION PROVIDER ERROR:",
           error?.code || error?.status || error?.name || "provider-error"
         );
       }
@@ -236,20 +236,20 @@ function createImageToolsRouter({ recordUsageEvent = null, assertUsageBudget = n
       const safe = safeImageToolError(error);
       if (safe.code === "IMAGE_TOOL_PROVIDER_FAILED") {
         console.error(
-          "UNBOUND AI IMAGE EDIT PROVIDER ERROR:",
+          "Unbound Intelligence IMAGE EDIT PROVIDER ERROR:",
           error?.code || error?.status || error?.name || "provider-error"
         );
       }
       if (safe.code === "UPLOAD_MALWARE_DETECTED") {
         console.warn(
-          "UNBOUND AI IMAGE EDIT MALWARE BLOCK:",
+          "Unbound Intelligence IMAGE EDIT MALWARE BLOCK:",
           error?.details?.signature || "detected",
           error?.details?.sha256 ? `sha256=${error.details.sha256.slice(0, 16)}` : ""
         );
       }
       if (safe.code === "UPLOAD_MALWARE_SCANNER_UNAVAILABLE") {
         console.warn(
-          "UNBOUND AI IMAGE EDIT REQUIRED MALWARE SCANNER UNAVAILABLE:",
+          "Unbound Intelligence IMAGE EDIT REQUIRED MALWARE SCANNER UNAVAILABLE:",
           error?.details?.reason || "unavailable"
         );
       }

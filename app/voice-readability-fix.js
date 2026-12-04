@@ -305,7 +305,7 @@
     action.dataset.autoRead = autoReadEnabled ? 'true' : 'false';
     action.setAttribute('aria-pressed', autoReadEnabled ? 'true' : 'false');
     action.textContent = autoReadEnabled ? '🔊 Auto-read new replies: ON' : '🔊 Auto-read new replies: OFF';
-    action.title = 'Automatically read completed UNBOUND AI replies using clean answer text.';
+    action.title = 'Automatically read completed Unbound Intelligence replies using clean answer text.';
   }
 
   async function hasVoiceAccess() {
@@ -397,7 +397,7 @@
     event.stopImmediatePropagation();
     closeVoiceMenu();
     if (!text) {
-      setNote('There is no completed UNBOUND AI answer to read yet.');
+      setNote('There is no completed Unbound Intelligence answer to read yet.');
       return;
     }
     setNote('Reading the answer text only.');

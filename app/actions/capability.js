@@ -10,7 +10,7 @@ function buildActionCapabilityPrompt({ env = process.env, clientCapabilities = {
       : "device inspection is not available in this client";
 
   return `
-UNBOUND AI action capability layer:
+Unbound Intelligence action capability layer:
 - Remote public-web browser control: ${browser.configured ? "configured" : "built but not connected to a remote CDP browser provider"}. It is designed to navigate public HTTPS sites, inspect page controls, fill fields, click controls, and submit forms.
 - Browser control blocks localhost/private-network targets. It never logs raw secret field values.
 - Final or potentially irreversible actions (submit/send/buy/pay/book/apply/delete/publish/transfer and similar) require explicit user confirmation before execution.

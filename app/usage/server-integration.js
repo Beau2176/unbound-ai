@@ -19,7 +19,7 @@ function replaceExactlyOnce(source, marker, replacement, label) {
 function integrateUsageBudgetServerSource(serverSource) {
   let source = String(serverSource || "");
   if (!source.trim()) {
-    const error = new Error("UNBOUND AI server source is empty.");
+    const error = new Error("Unbound Intelligence server source is empty.");
     error.code = "USAGE_BUDGET_SERVER_INTEGRATION_SOURCE_EMPTY";
     throw error;
   }
@@ -223,7 +223,7 @@ ${chatRoute.replace(", async (req, res) => {", ", enforceChatUsageBudget, async 
       });
       return res.json({ usageBudget: state });
     } catch (error) {
-      console.error("UNBOUND AI USAGE BUDGET STATUS ERROR:", error);
+      console.error("Unbound Intelligence USAGE BUDGET STATUS ERROR:", error);
       return res.status(500).json({
         error: "Could not load monthly usage allowance."
       });

@@ -35,7 +35,7 @@ function replaceExactCount(source, marker, replacement, expectedCount, label) {
 function integrateEmailVerificationServerSource(serverSource) {
   let source = String(serverSource || "");
   if (!source.trim()) {
-    const error = new Error("UNBOUND AI server source is empty.");
+    const error = new Error("Unbound Intelligence server source is empty.");
     error.code = "EMAIL_SERVER_INTEGRATION_SOURCE_EMPTY";
     throw error;
   }
@@ -111,7 +111,7 @@ function integrateEmailVerificationServerSource(serverSource) {
   source = replaceExactlyOnce(
     source,
     registrationMarker,
-    `    await createSession(user.id, res, req, {\n      notifyNewDevice: false,\n      authMethod: "registration"\n    });\n\n    const registrationEmailVerification = await attemptRegistrationEmailVerification({\n      pool,\n      user,\n      env: process.env\n    });\n    if (registrationEmailVerification.state === "failed") {\n      console.warn("UNBOUND AI registration email verification could not be completed.");\n    }\n\n    return res.status(201).json({`,
+    `    await createSession(user.id, res, req, {\n      notifyNewDevice: false,\n      authMethod: "registration"\n    });\n\n    const registrationEmailVerification = await attemptRegistrationEmailVerification({\n      pool,\n      user,\n      env: process.env\n    });\n    if (registrationEmailVerification.state === "failed") {\n      console.warn("Unbound Intelligence registration email verification could not be completed.");\n    }\n\n    return res.status(201).json({`,
     "registration-email-verification"
   );
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#050913" />
-  <title>UNBOUND AI — File Analysis</title>
+  <title>Unbound Intelligence — File Analysis</title>
   <style>
     :root {
       color-scheme: dark;
@@ -169,7 +169,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">UNBOUND <span>AI</span> · FILES</div>
+    <div class="brand">Unbound <span>Intelligence</span> · FILES</div>
     <a class="nav" href="/">BACK TO CHAT</a>
   </header>
 
@@ -177,7 +177,7 @@
     <section class="hero">
       <div class="eyebrow">TOP CAPABILITY</div>
       <h1>Analyze a file without keeping the raw upload.</h1>
-      <p>Ask UNBOUND AI to summarize, extract, compare, explain, or inspect supported documents. The browser sends the selected file only for the current analysis request; UNBOUND AI does not write the raw file to its database or application filesystem.</p>
+      <p>Ask Unbound Intelligence to summarize, extract, compare, explain, or inspect supported documents. The browser sends the selected file only for the current analysis request; Unbound Intelligence does not write the raw file to its database or application filesystem.</p>
     </section>
 
     <div class="layout">
@@ -205,7 +205,7 @@
           </div>
 
           <div class="field">
-            <label for="analysisPrompt">What should UNBOUND AI do with this file?</label>
+            <label for="analysisPrompt">What should Unbound Intelligence do with this file?</label>
             <textarea id="analysisPrompt" maxlength="4000" disabled placeholder="Example: Summarize this document and list the five most important action items."></textarea>
             <div class="help">Leave blank for a general summary, key facts, issues, and practical takeaways.</div>
           </div>
@@ -217,7 +217,7 @@
         </form>
 
         <div class="privacy">
-          <strong>Privacy boundary:</strong> this page does not save the raw file in UNBOUND AI history. File content is sent to the configured AI provider for analysis. UNBOUND requests no provider-side Response storage for these requests. Provider abuse/safety handling can still apply under the provider's data controls, including special handling for file/image inputs.
+          <strong>Privacy boundary:</strong> this page does not save the raw file in Unbound Intelligence history. File content is sent to the configured AI provider for analysis. UNBOUND requests no provider-side Response storage for these requests. Provider abuse/safety handling can still apply under the provider's data controls, including special handling for file/image inputs.
         </div>
       </section>
 
@@ -405,7 +405,7 @@
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
-          throw new Error(payload.error || "UNBOUND AI could not analyze that file.");
+          throw new Error(payload.error || "Unbound Intelligence could not analyze that file.");
         }
 
         result.textContent = payload.analysis || "The provider returned no analysis text.";

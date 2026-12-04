@@ -25,7 +25,7 @@ function createMemoryRouter({ getPool } = {}) {
       );
       return res.json({ memories: result.rows.map(publicMemory) });
     } catch (error) {
-      console.error("UNBOUND AI MEMORY LIST ERROR:", error);
+      console.error("Unbound Intelligence MEMORY LIST ERROR:", error);
       return res.status(500).json({ error: "Could not load memory." });
     }
   });
@@ -59,7 +59,7 @@ function createMemoryRouter({ getPool } = {}) {
           code: error.code
         });
       }
-      console.error("UNBOUND AI MEMORY CREATE ERROR:", error);
+      console.error("Unbound Intelligence MEMORY CREATE ERROR:", error);
       return res.status(500).json({ error: "Could not save that memory." });
     }
   });
@@ -89,7 +89,7 @@ function createMemoryRouter({ getPool } = {}) {
           code: error.code
         });
       }
-      console.error("UNBOUND AI MEMORY UPDATE ERROR:", error);
+      console.error("Unbound Intelligence MEMORY UPDATE ERROR:", error);
       return res.status(500).json({ error: "Could not update that memory." });
     }
   });
@@ -112,7 +112,7 @@ function createMemoryRouter({ getPool } = {}) {
       if (!result.rows[0]) return res.status(404).json({ error: "Memory entry not found." });
       return res.json({ memory: publicMemory(result.rows[0]) });
     } catch (error) {
-      console.error("UNBOUND AI MEMORY TOGGLE ERROR:", error);
+      console.error("Unbound Intelligence MEMORY TOGGLE ERROR:", error);
       return res.status(500).json({ error: "Could not change that memory." });
     }
   });
@@ -130,7 +130,7 @@ function createMemoryRouter({ getPool } = {}) {
       if (!result.rows[0]) return res.status(404).json({ error: "Memory entry not found." });
       return res.json({ ok: true, id: memoryId });
     } catch (error) {
-      console.error("UNBOUND AI MEMORY DELETE ERROR:", error);
+      console.error("Unbound Intelligence MEMORY DELETE ERROR:", error);
       return res.status(500).json({ error: "Could not delete that memory." });
     }
   });

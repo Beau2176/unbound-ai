@@ -30,7 +30,7 @@ function createKnowledgeRouter({ getPool } = {}) {
         stats
       });
     } catch (error) {
-      console.error("UNBOUND AI KNOWLEDGE STATUS ERROR:", error);
+      console.error("Unbound Intelligence KNOWLEDGE STATUS ERROR:", error);
       return res.status(500).json({ error: "Could not load adaptive knowledge status." });
     }
   });
@@ -40,7 +40,7 @@ function createKnowledgeRouter({ getPool } = {}) {
       const enabled = await getCommunityLearningPreference(getPool(), req.user.id);
       return res.json({ communityLearningEnabled: enabled });
     } catch (error) {
-      console.error("UNBOUND AI KNOWLEDGE PREFERENCE ERROR:", error);
+      console.error("Unbound Intelligence KNOWLEDGE PREFERENCE ERROR:", error);
       return res.status(500).json({ error: "Could not load community learning preference." });
     }
   });
@@ -57,7 +57,7 @@ function createKnowledgeRouter({ getPool } = {}) {
       );
       return res.json({ communityLearningEnabled: preference.enabled, updatedAt: preference.updatedAt });
     } catch (error) {
-      console.error("UNBOUND AI KNOWLEDGE PREFERENCE UPDATE ERROR:", error);
+      console.error("Unbound Intelligence KNOWLEDGE PREFERENCE UPDATE ERROR:", error);
       return res.status(500).json({ error: "Could not update community learning preference." });
     }
   });
@@ -93,7 +93,7 @@ function createKnowledgeRouter({ getPool } = {}) {
         note: "Community knowledge becomes reusable only after independent confirmation."
       });
     } catch (error) {
-      console.error("UNBOUND AI COMMUNITY LEARNING ERROR:", error);
+      console.error("Unbound Intelligence COMMUNITY LEARNING ERROR:", error);
       return res.status(500).json({ error: "Could not submit that learning contribution." });
     }
   });

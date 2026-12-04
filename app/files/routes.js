@@ -100,7 +100,7 @@ function safeProviderError(error) {
 function logMalwareScanResult(result, context) {
   if (!result || result.state !== "unavailable") return;
   console.warn(
-    `UNBOUND AI ${context} MALWARE SCAN DEGRADED:`,
+    `Unbound Intelligence ${context} MALWARE SCAN DEGRADED:`,
     result.internalReason || "scanner-unavailable",
     result.sha256 ? `sha256=${result.sha256.slice(0, 16)}` : ""
   );
@@ -151,23 +151,23 @@ function createFileAnalysisRouter({ recordUsageEvent = null, estimateProviderCos
         try {
           await recordUsageEvent({ userId: req.user?.id || null, provider: result.provider, model: result.model, eventType: "file_analysis", usage: result.usage, webSearchCalls: 0, estimatedCostMicros, providerResponseId: result.responseId });
         } catch (usageError) {
-          console.error("UNBOUND AI FILE ANALYSIS USAGE RECORD ERROR:", usageError?.code || usageError?.message || "unknown");
+          console.error("Unbound Intelligence FILE ANALYSIS USAGE RECORD ERROR:", usageError?.code || usageError?.message || "unknown");
         }
       }
       return res.json({ ok: true, analysis: result.reply || "", file: { name: input.filename, bytes: input.fileBytes, type: input.mimeType, pdfDetail: input.detail || null }, provider: result.provider, model: result.model, usage: result.usage ? { inputTokens: Number(result.usage.input_tokens || 0), outputTokens: Number(result.usage.output_tokens || 0), totalTokens: Number(result.usage.total_tokens || 0) } : null, privacy: { rawFileStoredByUnbound: false, providerResponseStorageRequested: false }, security: { staticUploadInspection: true, malwareScan: { mode: malwareScan.mode, scanned: malwareScan.scanned, clean: malwareScan.clean, state: malwareScan.state, engine: malwareScan.engine } } });
     } catch (error) {
       if (handleCancelledJsonResponse(res, error)) return;
       const safe = safeProviderError(error);
-      if (safe.code === "FILE_ANALYSIS_PROVIDER_FAILED") console.error("UNBOUND AI FILE ANALYSIS PROVIDER ERROR:", error?.code || error?.status || error?.name || "provider-error");
+      if (safe.code === "FILE_ANALYSIS_PROVIDER_FAILED") console.error("Unbound Intelligence FILE ANALYSIS PROVIDER ERROR:", error?.code || error?.status || error?.name || "provider-error");
       if (safe.code === "UPLOAD_MALWARE_DETECTED") {
         console.warn(
-          "UNBOUND AI FILE ANALYSIS MALWARE BLOCK:",
+          "Unbound Intelligence FILE ANALYSIS MALWARE BLOCK:",
           error?.details?.signature || "detected",
           error?.details?.sha256 ? `sha256=${error.details.sha256.slice(0, 16)}` : ""
         );
       }
       if (safe.code === "UPLOAD_MALWARE_SCANNER_UNAVAILABLE") {
-        console.warn("UNBOUND AI FILE ANALYSIS REQUIRED MALWARE SCANNER UNAVAILABLE:", error?.details?.reason || "unavailable");
+        console.warn("Unbound Intelligence FILE ANALYSIS REQUIRED MALWARE SCANNER UNAVAILABLE:", error?.details?.reason || "unavailable");
       }
       return res.status(safe.statusCode).json({ error: safe.message, code: safe.code });
     }
@@ -219,8 +219,8 @@ function sendFileAwareIndex(req, res) {
     res.type("html");
     return res.send(cachedIndexHtml);
   } catch (error) {
-    console.error("UNBOUND AI FILE NAVIGATION INTEGRATION ERROR:", error?.code || error?.message || "unknown");
-    return res.status(500).send("UNBOUND AI could not load the chat interface.");
+    console.error("Unbound Intelligence FILE NAVIGATION INTEGRATION ERROR:", error?.code || error?.message || "unknown");
+    return res.status(500).send("Unbound Intelligence could not load the chat interface.");
   }
 }
 

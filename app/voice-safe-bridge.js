@@ -443,7 +443,7 @@
 
     const text = getLastAssistantText();
     if (!text) {
-      setNote('There is no completed UNBOUND AI answer to read yet.');
+      setNote('There is no completed Unbound Intelligence answer to read yet.');
       return;
     }
 

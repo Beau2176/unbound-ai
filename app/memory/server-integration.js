@@ -29,7 +29,7 @@ function replaceExpectedCount(source, marker, replacement, expected, label) {
 function integrateMemoryServerSource(serverSource) {
   let source = String(serverSource || "");
   if (!source.trim()) {
-    const error = new Error("UNBOUND AI server source is empty.");
+    const error = new Error("Unbound Intelligence server source is empty.");
     error.code = "MEMORY_SERVER_INTEGRATION_SOURCE_EMPTY";
     throw error;
   }

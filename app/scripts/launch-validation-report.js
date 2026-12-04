@@ -116,7 +116,7 @@ function formatText(report) {
       ? "PASS"
       : "FAIL";
   const lines = [
-    "UNBOUND AI — Zero-cost launch validation",
+    "Unbound Intelligence — Zero-cost launch validation",
     `Generated: ${report.generatedAt}`,
     `Code/runtime checks: ${runtimeLabel}`,
     `External prerequisites: ${report.externalPrerequisitesReady ? "PASS" : "BLOCKED"}`,

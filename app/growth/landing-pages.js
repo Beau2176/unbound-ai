@@ -6,7 +6,7 @@ const FEATURE_LANDING_PAGES = Object.freeze([
     path: "/work-mode",
     eyebrow: "FAST WHEN YOU WANT IT. DEEP WHEN YOU NEED IT.",
     title: "Work Mode",
-    summary: "Switch UNBOUND AI into deeper, fuller analysis for planning, writing, technical work, and complex decisions.",
+    summary: "Switch Unbound Intelligence into deeper, fuller analysis for planning, writing, technical work, and complex decisions.",
     plan: "FREE",
     bullets: [
       "Deeper response style without changing your account.",
@@ -34,7 +34,7 @@ const FEATURE_LANDING_PAGES = Object.freeze([
     path: "/voice-conversation",
     eyebrow: "TALK TO UNBOUND.",
     title: "Voice Conversation",
-    summary: "Have a spoken conversation with UNBOUND AI when typing is inconvenient or you simply want a more natural interaction.",
+    summary: "Have a spoken conversation with Unbound Intelligence when typing is inconvenient or you simply want a more natural interaction.",
     plan: "PREMIUM",
     bullets: [
       "Natural spoken conversation.",
@@ -48,7 +48,7 @@ const FEATURE_LANDING_PAGES = Object.freeze([
     path: "/analyze-files",
     eyebrow: "BRING THE DOCUMENT. ASK THE QUESTION.",
     title: "File Analysis",
-    summary: "Upload supported documents and data files and ask UNBOUND AI to help explain, summarize, compare, or work through them.",
+    summary: "Upload supported documents and data files and ask Unbound Intelligence to help explain, summarize, compare, or work through them.",
     plan: "PREMIUM",
     bullets: [
       "Analyze supported documents and data files.",
@@ -76,7 +76,7 @@ const FEATURE_LANDING_PAGES = Object.freeze([
     path: "/ai-agents",
     eyebrow: "MULTI-STEP WORK WITHOUT LOSING THE THREAD.",
     title: "Bounded Agents",
-    summary: "Let UNBOUND AI carry out structured multi-step analysis, drafting, planning, and source-backed research inside defined limits.",
+    summary: "Let Unbound Intelligence carry out structured multi-step analysis, drafting, planning, and source-backed research inside defined limits.",
     plan: "ULTRA",
     bullets: [
       "Queued multi-step work for larger tasks.",
@@ -90,14 +90,14 @@ const FEATURE_LANDING_PAGES = Object.freeze([
     path: "/privacy-control",
     eyebrow: "YOUR ACCOUNT. YOUR CONTROLS.",
     title: "Privacy & Control",
-    summary: "UNBOUND AI is being built around explicit account controls instead of hiding important settings behind vague defaults.",
+    summary: "Unbound Intelligence is being built around explicit account controls instead of hiding important settings behind vague defaults.",
     plan: "FREE",
     bullets: [
       "Download a privacy-safe copy of your account data.",
       "Delete your account with re-authentication and billing safety checks.",
       "Review legal consent, memory controls, and connected-app permissions."
     ],
-    cta: "OPEN UNBOUND AI"
+    cta: "OPEN Unbound Intelligence"
   })
 ]);
 
@@ -145,7 +145,7 @@ function buildFeatureLandingHtml(page, tracking = {}) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#050913" />
   <meta name="description" content="${escapeHtml(page.summary)}" />
-  <title>${escapeHtml(page.title)} · UNBOUND AI</title>
+  <title>${escapeHtml(page.title)} · Unbound Intelligence</title>
   <style>
     *{box-sizing:border-box} body{margin:0;min-height:100vh;color:#f7fbff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,rgba(2,6,14,.44),rgba(2,6,14,.94)),url("/unbound-cosmic.png") center/cover fixed no-repeat}
     a{color:inherit}.nav{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 22px;background:rgba(3,8,16,.84);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px)}.brand{font-weight:950;letter-spacing:.16em}.brand span{color:#6bc1ff}.nav a{text-decoration:none;font-weight:850;font-size:13px}
@@ -157,7 +157,7 @@ function buildFeatureLandingHtml(page, tracking = {}) {
 </head>
 <body>
   <header class="nav">
-    <div class="brand">UNBOUND <span>AI</span></div>
+    <div class="brand">Unbound <span>Intelligence</span></div>
     <a href="/">OPEN APP</a>
   </header>
   <main>
@@ -170,13 +170,13 @@ function buildFeatureLandingHtml(page, tracking = {}) {
     <section class="grid">
       <div class="card"><ul>${bullets}</ul></div>
       <div class="card cta">
-        <h2>See it inside UNBOUND AI</h2>
+        <h2>See it inside Unbound Intelligence</h2>
         <p>Create an account or sign in, then use Account Access to see what your current plan includes.</p>
         <a class="button" href="${escapeHtml(ctaUrl)}">${escapeHtml(page.cta)}</a>
       </div>
     </section>
     <div class="trust">Feature availability depends on account plan and configured providers. These pages describe the current product structure; they do not promise uninterrupted third-party service availability.</div>
-    <footer class="footer"><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/">UNBOUND AI</a></footer>
+    <footer class="footer"><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/">Unbound Intelligence</a></footer>
   </main>
 </body>
 </html>`;

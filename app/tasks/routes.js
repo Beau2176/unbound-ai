@@ -30,7 +30,7 @@ function createScheduledTasksRouter({ getPool } = {}) {
       );
       return res.json({ tasks: result.rows.map(publicScheduledTask) });
     } catch (error) {
-      console.error("UNBOUND AI SCHEDULED TASK LIST ERROR:", error);
+      console.error("Unbound Intelligence SCHEDULED TASK LIST ERROR:", error);
       return res.status(500).json({ error: "Could not load scheduled tasks." });
     }
   });
@@ -76,7 +76,7 @@ function createScheduledTasksRouter({ getPool } = {}) {
           code: error.code
         });
       }
-      console.error("UNBOUND AI SCHEDULED TASK CREATE ERROR:", error);
+      console.error("Unbound Intelligence SCHEDULED TASK CREATE ERROR:", error);
       return res.status(500).json({ error: "Could not create that scheduled task." });
     }
   });
@@ -119,7 +119,7 @@ function createScheduledTasksRouter({ getPool } = {}) {
           code: error.code
         });
       }
-      console.error("UNBOUND AI SCHEDULED TASK UPDATE ERROR:", error);
+      console.error("Unbound Intelligence SCHEDULED TASK UPDATE ERROR:", error);
       return res.status(500).json({ error: "Could not update that scheduled task." });
     }
   });
@@ -150,7 +150,7 @@ function createScheduledTasksRouter({ getPool } = {}) {
       }
       return res.json({ task: publicScheduledTask(result.rows[0]) });
     } catch (error) {
-      console.error("UNBOUND AI SCHEDULED TASK TOGGLE ERROR:", error);
+      console.error("Unbound Intelligence SCHEDULED TASK TOGGLE ERROR:", error);
       return res.status(500).json({ error: "Could not change that scheduled task." });
     }
   });
@@ -168,7 +168,7 @@ function createScheduledTasksRouter({ getPool } = {}) {
       if (!result.rows[0]) return res.status(404).json({ error: "Scheduled task not found." });
       return res.json({ ok: true, id: taskId });
     } catch (error) {
-      console.error("UNBOUND AI SCHEDULED TASK DELETE ERROR:", error);
+      console.error("Unbound Intelligence SCHEDULED TASK DELETE ERROR:", error);
       return res.status(500).json({ error: "Could not delete that scheduled task." });
     }
   });
@@ -187,7 +187,7 @@ function createScheduledTasksRouter({ getPool } = {}) {
       );
       return res.json({ events: result.rows.map(publicTaskEvent) });
     } catch (error) {
-      console.error("UNBOUND AI SCHEDULED TASK EVENT LIST ERROR:", error);
+      console.error("Unbound Intelligence SCHEDULED TASK EVENT LIST ERROR:", error);
       return res.status(500).json({ error: "Could not load reminder events." });
     }
   });
@@ -206,7 +206,7 @@ function createScheduledTasksRouter({ getPool } = {}) {
       if (!result.rows[0]) return res.status(404).json({ error: "Reminder event not found." });
       return res.json({ event: publicTaskEvent(result.rows[0]) });
     } catch (error) {
-      console.error("UNBOUND AI SCHEDULED TASK ACK ERROR:", error);
+      console.error("Unbound Intelligence SCHEDULED TASK ACK ERROR:", error);
       return res.status(500).json({ error: "Could not acknowledge that reminder." });
     }
   });

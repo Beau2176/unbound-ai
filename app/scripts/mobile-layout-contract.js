@@ -7,7 +7,7 @@ const {
 
 function main() {
   const fixture =
-    '<!doctype html><html><head><title>UNBOUND AI</title></head><body><main></main></body></html>';
+    '<!doctype html><html><head><title>Unbound Intelligence</title></head><body><main></main></body></html>';
   const rendered = injectMobileLayoutStyles(fixture);
 
   assert.ok(
@@ -57,7 +57,7 @@ function main() {
     (error) => error?.code === "MOBILE_LAYOUT_BODY_MARKER_INVALID"
   );
 
-  console.log("UNBOUND AI mobile-layout v1.02 user-friendly layout checks passed.");
+  console.log("Unbound Intelligence mobile-layout v1.02 user-friendly layout checks passed.");
 }
 
 main();

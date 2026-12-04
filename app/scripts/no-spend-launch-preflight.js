@@ -255,7 +255,7 @@ function buildNoSpendLaunchPreflight({ env = process.env, nowMs = Date.now() } =
 
 function formatText(report) {
   const lines = [
-    "UNBOUND AI — No-spend launch preflight",
+    "Unbound Intelligence — No-spend launch preflight",
     `Checked: ${report.checkedAt}`,
     ""
   ];

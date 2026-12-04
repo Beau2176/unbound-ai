@@ -216,7 +216,7 @@ function startScheduledTaskWorker({
     try {
       await runDueTasks({ getPool, now: new Date() });
     } catch (error) {
-      onError("UNBOUND AI SCHEDULED TASK WORKER ERROR:", error);
+      onError("Unbound Intelligence SCHEDULED TASK WORKER ERROR:", error);
     } finally {
       workerRunning = false;
     }

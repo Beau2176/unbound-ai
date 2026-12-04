@@ -6,7 +6,7 @@ const {
 } = require("../ui/simple-shell");
 
 function main() {
-  const fixture = '<!doctype html><html><head><title>UNBOUND AI</title></head><body><header><div class="topbar-right"></div></header><section class="chat-head"><div></div><div class="chat-actions"></div></section></body></html>';
+  const fixture = '<!doctype html><html><head><title>Unbound Intelligence</title></head><body><header><div class="topbar-right"></div></header><section class="chat-head"><div></div><div class="chat-actions"></div></section></body></html>';
   const rendered = injectSimpleShell(fixture);
 
   assert.ok(rendered.includes(`id="${SIMPLE_SHELL_STYLE_ID}"`), "simple shell styles should be injected");
@@ -42,7 +42,7 @@ function main() {
     (error) => error?.code === "SIMPLE_SHELL_BODY_MARKER_INVALID"
   );
 
-  console.log("UNBOUND AI simple-shell progressive-disclosure checks passed.");
+  console.log("Unbound Intelligence simple-shell progressive-disclosure checks passed.");
 }
 
 main();

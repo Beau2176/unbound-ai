@@ -72,7 +72,7 @@ function main() {
   assert.ok(voiceIndex >= 0 && centerIndex > voiceIndex);
   assert.ok(startSource.includes("runtimeModule._compile(integratedSource, serverPath)"));
 
-  console.log("UNBOUND AI Command Center server integration checks passed.");
+  console.log("Unbound Intelligence Command Center server integration checks passed.");
 }
 
 main();

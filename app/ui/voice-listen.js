@@ -19,7 +19,7 @@ const VOICE_LISTEN_SCRIPT = `<script id="${VOICE_LISTEN_SCRIPT_ID}">
   function getDeviceVoice(){if(!('speechSynthesis'in window))return null;const voices=window.speechSynthesis.getVoices()||[];const wanted=storageGet(VOICE_STORAGE_KEY);return (wanted?voices.find((voice)=>voiceKey(voice)===wanted):null)||voices.find((voice)=>voice?.default)||voices[0]||null}
   function getLastAssistantText(){const selectors=['[data-role="assistant"]','.message.assistant','.assistant-message','.messages .assistant','.messages .message'];for(const selector of selectors){const nodes=Array.from(document.querySelectorAll(selector));for(let i=nodes.length-1;i>=0;i-=1){const node=nodes[i];const role=(node.getAttribute('data-role')||'').toLowerCase();const className=String(node.className||'').toLowerCase();if(selector==='.messages .message'&&!(role==='assistant'||className.includes('assistant')||className.includes('ai')))continue;const text=String(node.dataset?.speechText||node.innerText||node.textContent||'').trim();if(text)return text}}return ''}
   function speakDevice(text,button){if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance!=='function'){button.title='Device playback is unavailable in this browser.';return false}try{window.speechSynthesis.cancel()}catch(_){}const utterance=new SpeechSynthesisUtterance(text);const voice=getDeviceVoice();if(voice)utterance.voice=voice;utterance.rate=1;utterance.pitch=1;utterance.volume=1;try{window.speechSynthesis.speak(utterance);return true}catch(error){button.title=error?.message||'Device playback is unavailable.';return false}}
-  function listenToLastAnswer(button){const text=getLastAssistantText();if(!text){button.title='No UNBOUND AI answer is available to read yet.';return}speakDevice(text,button)}
+  function listenToLastAnswer(button){const text=getLastAssistantText();if(!text){button.title='No Unbound Intelligence answer is available to read yet.';return}speakDevice(text,button)}
 
   function startVoiceInput(button){const textarea=getComposerTextarea();if(!textarea)return;const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition){textarea.focus();button.title='Voice input is not supported by this browser. You can still type your message.';return}if(recognition){try{recognition.stop()}catch(_){}return}
     recognition=new Recognition();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=false;const original=textarea.value.trim();let latestTranscript='';let recognizedSpeech=false;let recognitionFailed=false;button.dataset.listening='true';button.textContent='● Listening…';
@@ -39,7 +39,7 @@ function injectVoiceListenControl(html) {
   if (source.includes(`id="${VOICE_LISTEN_STYLE_ID}"`) || source.includes(`id="${VOICE_LISTEN_SCRIPT_ID}"`)) return source;
   const head = source.lastIndexOf("</head>");
   const body = source.lastIndexOf("</body>");
-  if (head === -1 || body === -1) throw new Error("UNBOUND AI voice/listen UI markers are missing.");
+  if (head === -1 || body === -1) throw new Error("Unbound Intelligence voice/listen UI markers are missing.");
   const withStyle = source.slice(0, head) + VOICE_LISTEN_STYLES + "\n" + source.slice(head);
   const finalBody = withStyle.lastIndexOf("</body>");
   return withStyle.slice(0, finalBody) + VOICE_LISTEN_SCRIPT + "\n" + withStyle.slice(finalBody);

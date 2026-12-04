@@ -1,8 +1,8 @@
 function buildCompanyLegalResponseHtml(html) {
   let output = String(html || "");
   const replacements = [
-    ["<title>UNBOUND AI · Law Enforcement</title>", "<title>UNBOUND AI · Company Legal Response</title>"],
-    ["UNBOUND <span>AI</span> · LAW ENFORCEMENT", "UNBOUND <span>AI</span> · LEGAL RESPONSE"],
+    ["<title>Unbound Intelligence · Law Enforcement</title>", "<title>Unbound Intelligence · Company Legal Response</title>"],
+    ["Unbound <span>Intelligence</span> · LAW ENFORCEMENT", "Unbound <span>Intelligence</span> · LEGAL RESPONSE"],
     ["<h1>Law Enforcement Evidence Response</h1>", "<h1>Company Legal / Law Enforcement Response</h1>"],
     [
       "Admin-only search and manual export of previously preserved high-risk safety evidence.",
@@ -16,7 +16,7 @@ function buildCompanyLegalResponseHtml(html) {
     ["<h2>Recent Law-Enforcement Requests</h2>", "<h2>Recent Legal / Law-Enforcement Requests</h2>"],
     [
       "These records are an internal audit trail of specific requests. They are not automatically sent anywhere.",
-      "These entries are the company's internal audit trail of specific legal or law-enforcement requests. Nothing is automatically sent outside UNBOUND AI."
+      "These entries are the company's internal audit trail of specific legal or law-enforcement requests. Nothing is automatically sent outside Unbound Intelligence."
     ]
   ];
 

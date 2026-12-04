@@ -33,7 +33,7 @@ function shutdownAbortReason(signalName = "shutdown") {
   const signal = String(signalName || "shutdown").trim().slice(0, 40) || "shutdown";
   const error = cancellationReason(
     "SERVER_SHUTDOWN",
-    "UNBOUND AI is restarting; active AI work was cancelled for graceful shutdown."
+    "Unbound Intelligence is restarting; active AI work was cancelled for graceful shutdown."
   );
   error.signalName = signal;
   return error;
@@ -124,7 +124,7 @@ function handleCancelledJsonResponse(
   res,
   error,
   {
-    message = "UNBOUND AI is restarting. Please retry shortly.",
+    message = "Unbound Intelligence is restarting. Please retry shortly.",
     retryAfterSeconds = 5
   } = {}
 ) {
@@ -140,7 +140,7 @@ function handleCancelledJsonResponse(
       Math.max(1, Math.min(60, Number(retryAfterSeconds) || 5))
     ));
     res.status(503).json({
-      error: String(message || "UNBOUND AI is restarting. Please retry shortly.").slice(0, 240),
+      error: String(message || "Unbound Intelligence is restarting. Please retry shortly.").slice(0, 240),
       retryable: true,
       reason: "server-restart"
     });

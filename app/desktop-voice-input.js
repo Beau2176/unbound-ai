@@ -105,7 +105,7 @@
       } catch (error) {
         const name = String(error?.name || '');
         const message = name === 'NotAllowedError' || name === 'SecurityError'
-          ? 'Microphone access is blocked for UNBOUND AI. Allow the microphone for this site in Chrome, then try again.'
+          ? 'Microphone access is blocked for Unbound Intelligence. Allow the microphone for this site in Chrome, then try again.'
           : name === 'NotFoundError' || name === 'DevicesNotFoundError'
             ? 'Chrome cannot find a microphone on this computer.'
             : name === 'NotReadableError' || name === 'TrackStartError'
@@ -184,7 +184,7 @@
       const code = event && event.error ? event.error : 'unknown';
       if (code === 'no-speech') {
         retryNoSpeech = true;
-        setStatus('The microphone is open but no speech was detected yet. UNBOUND AI will keep listening…');
+        setStatus('The microphone is open but no speech was detected yet. Unbound Intelligence will keep listening…');
         return;
       }
       failed = true;
@@ -220,7 +220,7 @@
       if (!failed && started && transcript && finalText) {
         noSpeechRetries = 0;
         markMicrophoneWorking({ source: 'recognized-question' });
-        resetButton('Voice question recognized. Sending it to UNBOUND AI…', 'success');
+        resetButton('Voice question recognized. Sending it to Unbound Intelligence…', 'success');
         window.setTimeout(() => {
           if (!submitMessage()) {
             resetButton('The words were recognized, but the Send button could not be activated.', 'error');

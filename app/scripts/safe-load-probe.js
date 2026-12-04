@@ -203,7 +203,7 @@ async function runSafeLoadProbe({
 function formatText(report) {
   const s = report.summary;
   return [
-    "UNBOUND AI — Zero-cost safe load probe",
+    "Unbound Intelligence — Zero-cost safe load probe",
     `Target: ${report.origin}${report.path}`,
     `Requests: ${s.requests} | Concurrency: ${report.configuration.concurrency}`,
     `Result: ${s.passed ? "PASS" : "FAIL"} | Success: ${s.successes} | Failures: ${s.failures}`,

@@ -16,7 +16,7 @@ const PUBLIC_CHECKS = Object.freeze([
     statuses: [200],
     kind: "text",
     contentType: "text/html",
-    markers: ["UNBOUND AI", "adult-step-up.js?v=095", "voice-media-shortcuts.js?v=20260914"]
+    markers: ["Unbound Intelligence", "adult-step-up.js?v=095", "voice-media-shortcuts.js?v=20260914"]
   },
   { key: "adult_step_up_script", path: "/adult-step-up.js", statuses: [200], kind: "text", contentType: "javascript" },
   { key: "media_capture_script", path: "/media-capture.js", statuses: [200], kind: "text", contentType: "javascript" },
@@ -191,7 +191,7 @@ async function runLiveSmokeCheck({
 
 function formatText(report) {
   const lines = [
-    "UNBOUND AI — Zero-cost live smoke check",
+    "Unbound Intelligence — Zero-cost live smoke check",
     `Origin: ${report.origin}`,
     `Result: ${report.passed ? "PASS" : "FAIL"}`,
     ""

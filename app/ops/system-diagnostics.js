@@ -370,8 +370,8 @@ async function runDiagnostics({ rootDir, stateProvider = () => ({}) } = {}) {
     message: overall === "green"
       ? "All monitored systems are healthy."
       : overall === "yellow"
-        ? `UNBOUND AI is operating with a warning${unhealthy.length ? ` — ${unhealthy.join(" | ")}` : "."}`
-        : `UNBOUND AI detected a system problem${unhealthy.length ? ` — ${unhealthy.join(" | ")}` : "."}`,
+        ? `Unbound Intelligence is operating with a warning${unhealthy.length ? ` — ${unhealthy.join(" | ")}` : "."}`
+        : `Unbound Intelligence detected a system problem${unhealthy.length ? ` — ${unhealthy.join(" | ")}` : "."}`,
     checkedAt: new Date().toISOString(),
     components
   };

@@ -2,7 +2,7 @@ const crypto = require("crypto");
 
 const AWS_SERVICE = "ses";
 const SES_SEND_PATH = "/v2/email/outbound-emails";
-const DEFAULT_SUBJECT = "Verify your UNBOUND AI email";
+const DEFAULT_SUBJECT = "Verify your Unbound Intelligence email";
 
 function cleanEnvValue(value) {
   return String(value || "").trim();
@@ -20,7 +20,7 @@ function getAwsSesConfig(env = process.env) {
     sessionToken: cleanEnvValue(env.AWS_SESSION_TOKEN),
     region: getAwsRegion(env),
     fromAddress: cleanEnvValue(env.EMAIL_FROM_ADDRESS).toLowerCase(),
-    fromName: cleanEnvValue(env.EMAIL_FROM_NAME || "UNBOUND AI").slice(0, 100),
+    fromName: cleanEnvValue(env.EMAIL_FROM_NAME || "Unbound Intelligence").slice(0, 100),
     replyToAddress: cleanEnvValue(env.EMAIL_REPLY_TO_ADDRESS).toLowerCase()
   };
 }
@@ -111,16 +111,16 @@ function buildVerificationMessage({ toEmail, displayName, verificationUrl, env =
   const text = [
     greeting,
     "",
-    "Verify the email address for your UNBOUND AI account by opening this link:",
+    "Verify the email address for your Unbound Intelligence account by opening this link:",
     url,
     "",
     "This is a one-time verification link. If you did not request this, you can ignore this email.",
     "",
-    "UNBOUND AI",
+    "Unbound Intelligence",
     "A more open tomorrow starts today."
   ].join("\n");
 
-  const html = `<!doctype html><html><body style="font-family:Arial,sans-serif;background:#050913;color:#f7fbff;padding:24px"><div style="max-width:560px;margin:auto;background:#0b1220;border:1px solid #31506d;border-radius:18px;padding:28px"><h1 style="margin-top:0">Verify your email</h1><p>${escapeHtml(greeting)}</p><p>Verify the email address for your UNBOUND AI account:</p><p><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 18px;background:#1d75b7;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">Verify email</a></p><p style="color:#aab8c9">This is a one-time verification link. If you did not request this, you can ignore this email.</p><p style="color:#ffad43;font-weight:bold">UNBOUND AI</p><p style="color:#aab8c9">A more open tomorrow starts today.</p></div></body></html>`;
+  const html = `<!doctype html><html><body style="font-family:Arial,sans-serif;background:#050913;color:#f7fbff;padding:24px"><div style="max-width:560px;margin:auto;background:#0b1220;border:1px solid #31506d;border-radius:18px;padding:28px"><h1 style="margin-top:0">Verify your email</h1><p>${escapeHtml(greeting)}</p><p>Verify the email address for your Unbound Intelligence account:</p><p><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 18px;background:#1d75b7;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">Verify email</a></p><p style="color:#aab8c9">This is a one-time verification link. If you did not request this, you can ignore this email.</p><p style="color:#ffad43;font-weight:bold">Unbound Intelligence</p><p style="color:#aab8c9">A more open tomorrow starts today.</p></div></body></html>`;
 
   const payload = {
     FromEmailAddress: formatMailbox(config.fromName, config.fromAddress),

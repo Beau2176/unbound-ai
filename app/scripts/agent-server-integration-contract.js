@@ -95,7 +95,7 @@ function main() {
   assert.ok(tasksIndex >= 0 && agentIndex > tasksIndex);
   assert.ok(startSource.includes("runtimeModule._compile(integratedSource, serverPath)"));
 
-  console.log("UNBOUND AI bounded Agent server integration checks passed.");
+  console.log("Unbound Intelligence bounded Agent server integration checks passed.");
 }
 
 main();

@@ -146,7 +146,7 @@ function buildRuntimeCapabilityPrompt(options = {}) {
     : "browser/device diagnostics are available, but deep app/process inspection requires the native/desktop inspector bridge";
 
   return `
-UNBOUND AI runtime capability awareness:
+Unbound Intelligence runtime capability awareness:
 - Text chat is available.
 - Voice generation/playback: ${status.voice.playback ? "available" : "server voice is not configured and no browser speech fallback was reported"}. Server TTS configured: ${status.voice.generation}. Browser speech fallback: ${status.voice.browserSpeechFallback}.
 - Microphone/speaker: microphone ${micState}; speaker playback ${status.microphoneSpeaker.speakerPlayback ? "available" : "not reported by the current client"}. Never claim microphone permission is granted unless the permission state says granted.

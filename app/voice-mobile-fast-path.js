@@ -175,7 +175,7 @@
     if (speaking || !queue.length || handsFreeActive()) return;
     if (!manualPlayback && !autoReadEnabled()) return;
     if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
-      if (manualPlayback) setNote('This browser does not expose a speech engine. Try opening UNBOUND AI in Chrome.');
+      if (manualPlayback) setNote('This browser does not expose a speech engine. Try opening Unbound Intelligence in Chrome.');
       return;
     }
 
@@ -403,7 +403,7 @@
     closeVoiceMenu();
     const text = canonicalAssistantText();
     if (!text) {
-      setNote('There is no completed UNBOUND AI answer to read yet.');
+      setNote('There is no completed Unbound Intelligence answer to read yet.');
       return;
     }
     speakSelected(text);
