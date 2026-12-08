@@ -74,9 +74,19 @@ async function getEmailVerificationRecord(pool, userId) {
   assertPool(pool);
   const normalizedUserId = normalizeUserId(userId);
   const result = await pool.query(
-    `SELECT user_id, status, verified_at, last_sent_at, created_at, updated_at
-       FROM account_email_verification
-      WHERE user_id = $1
+    `SELECT a.user_id, a.status, a.verified_at, a.last_sent_at,
+            a.created_at, a.updated_at, active.expires_at
+       FROM account_email_verification a
+       LEFT JOIN LATERAL (
+         SELECT c.expires_at
+           FROM email_verification_challenges c
+          WHERE c.user_id = a.user_id
+            AND c.used_at IS NULL
+            AND c.invalidated_at IS NULL
+          ORDER BY c.created_at DESC, c.id DESC
+          LIMIT 1
+       ) active ON a.status = 'pending'
+      WHERE a.user_id = $1
       LIMIT 1`,
     [normalizedUserId]
   );
