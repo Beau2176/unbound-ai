@@ -2,6 +2,7 @@ const assert = require("assert");
 const {
   EMAIL_VERIFICATION_SCHEMA_SQL,
   initializeEmailVerificationSchema,
+  getEmailVerificationRecord,
   createEmailVerificationChallenge,
   markEmailVerificationDeliveryFailed,
   consumeEmailVerificationChallenge,
@@ -62,6 +63,17 @@ async function main() {
   const schemaPool = createMockPool();
   await initializeEmailVerificationSchema(schemaPool);
   assert.strictEqual(schemaPool.calls.length, 1);
+
+  const expiry = new Date("2026-09-12T19:30:00.000Z");
+  const record = await getEmailVerificationRecord({
+    async query(sql, params) {
+      assert.deepStrictEqual(params, [12]);
+      assert.match(sql, /SELECT [\s\S]*active\.expires_at/i);
+      assert.match(sql, /LEFT JOIN LATERAL[\s\S]*c\.used_at IS NULL[\s\S]*c\.invalidated_at IS NULL/i);
+      return { rows: [{ status: "pending", expires_at: expiry }] };
+    }
+  }, 12);
+  assert.deepStrictEqual(record, { status: "pending", expires_at: expiry });
 
   assert.strictEqual(normalizeTokenHash(TOKEN_HASH.toUpperCase()), TOKEN_HASH);
   assert.throws(() => normalizeTokenHash("not-a-hash"), /SHA-256/);
